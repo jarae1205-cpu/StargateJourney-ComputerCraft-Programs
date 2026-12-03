@@ -57,9 +57,10 @@
 
 ## [gatedial for OpenComputers](./OpenComputers/)
  - The dialer for OpenComputers (OpenOS): SGCraft (Greg's original and 2.x), Just Stargate Mod for 1.12.2 and LanteaCraft
+ - Just Stargate Mod on 1.20.1 too, with OpenComputers CE: an Adapter against the gate's base, and CC: Tweaked installed alongside (tried in a test harness so far, not yet in a game)
  - A gate room console on tier 2 and 3 screens: address book, big Dial, Close Gate and Iris buttons, switches for the automatic iris and the alarm, a GDO panel for iris codes, and the gate with a box for each chevron
  - Address book, dialing, iris, gate picture on a tier 3 screen, touch or keys
- - Iris codes and the gate log, through JSG's own GDO on JSG gates
+ - Iris codes and the gate log, through JSG's own GDO on JSG 1.12.2 gates
  - Shares its address book, iris codes and gate log files with the ComputerCraft programs
  - Tested in Minecraft 1.12.2 worlds with OpenComputers 1.8.10 and JSG or SGCraft 2.3.0, and in a 1.7.10 world with SGCraft 1.13.3: dialing, iris codes and the iris
 
@@ -145,7 +146,7 @@ Which of the stargate mods run on Minecraft 1.20.1, and what this repository has
 | Mod | Minecraft | Here |
 |---|---|---|
 | **Stargate Journey** | 1.20.1 (Forge) | every program, the [Stargate Command Addon](./StargateCommandAddon/) and the [variant pack](./StargateJourneyVariants/) with an Infinity look |
-| **Just Stargate Mod** (JSG) | 1.20.1 (Forge and NeoForge, 5.1.x), and 1.12.2 | the ComputerCraft programs on 1.20.1, `gatedial` on 1.12.2, the [Infinity pack](./JSGInfinity/) and the [Infinity Stargate add-on](./JSGInfinityGate/) |
+| **Just Stargate Mod** (JSG) | 1.20.1 (Forge and NeoForge, 5.1.x), and 1.12.2 | the ComputerCraft programs on 1.20.1, `gatedial` on 1.12.2 and, with [OpenComputers CE](./OpenComputers/README.md#jsg-1201-on-opencomputers-ce), on 1.20.1, the [Infinity pack](./JSGInfinity/) and the [Infinity Stargate add-on](./JSGInfinityGate/) |
 | **Stargate Network** (SGCraft 2.x, the continuation of Greg's SGCraft) | 1.12.2 only; no 1.20.1 version found | the programs on 1.12.2; on 1.20.1, [Chevron Seven](./ChevronSeven/)'s Stargate Network gate and SG Computer Interface stand in for it |
 | **SGCraft** (Greg's original) | 1.7.10 to 1.12.2 | the programs, and `gatedial` |
 | **Stargate Infinity** | no mod found | the Infinity looks: the [JSG pack](./JSGInfinity/) and [JSG add-on](./JSGInfinityGate/), the [SGCraft add-on](./SGCraftInfinityGate/), the [Stargate Journey variant](./StargateJourneyVariants/), [Chevron Seven](./ChevronSeven/)'s Infinity look, and the Gate Room and Personal Dialer themes |

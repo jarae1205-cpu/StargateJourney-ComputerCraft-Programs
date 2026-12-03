@@ -22,6 +22,7 @@ local FILES = {
     { "StargateCommand/sgc/calllog.lua", "/home/lib/sgc/calllog.lua" },
     { "StargateCommand/sgc/gate.lua",    "/home/lib/sgc/gate.lua" },
     { "StargateCommand/sgc/idc.lua",     "/home/lib/sgc/idc.lua" },
+    { "StargateCommand/sgc/jsg.lua",     "/home/lib/sgc/jsg.lua" },
     { "StargateCommand/sgc/jsg112.lua",  "/home/lib/sgc/jsg112.lua" },
     { "StargateCommand/sgc/lanteacraft.lua", "/home/lib/sgc/lanteacraft.lua" },
     { "StargateCommand/sgc/pixels.lua",  "/home/lib/sgc/pixels.lua" },
@@ -77,5 +78,6 @@ for _, file in ipairs(downloaded) do
     f:write(file[2])
     f:close()
 end
-print("Installed. Cable the computer to a stargate (SGCraft's OpenComputers interface, or a JSG gate base), then run gatedial.")
+print("Installed. Cable the computer to a stargate (SGCraft's OpenComputers interface, a JSG 1.12.2 gate base,")
+print("or an Adapter against a JSG 1.20.1 gate base on OpenComputers CE), then run gatedial.")
 print("Trusted iris codes: idc add <code> [name]")
