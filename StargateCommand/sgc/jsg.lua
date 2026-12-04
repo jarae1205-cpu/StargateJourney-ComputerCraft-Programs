@@ -223,7 +223,10 @@ function M.dial(g, address, opts)
     end, opts.connectTimeout or 10) then
         G.fail("No connection was established")
     end
-    g.outgoing = true
+    -- the address is known from here, not from the events: on OpenComputers CE, JSG's
+    -- wormhole events lose their address lists (OpenComputers signals can't carry them),
+    -- and a poll while the gate waits for engageGate clears the remote
+    g.outgoing, g.remote = true, names
 end
 
 function M.close(g)

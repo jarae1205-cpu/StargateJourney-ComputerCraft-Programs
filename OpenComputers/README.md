@@ -4,6 +4,7 @@ A stargate dialing computer for **OpenComputers** (OpenOS), for the gate mods th
 
 - **SGCraft**: Greg Ewing's original (1.7.10) and SGCraft 2.x (1.12.2)
 - **Just Stargate Mod** for Minecraft 1.12.2 (JSG), Milky Way, Pegasus and Universe gates
+- **Just Stargate Mod** for Minecraft 1.20.1, on **OpenComputers CE** (OpenComputers Community Edition) with **CC: Tweaked** installed too: see [JSG 1.20.1 on OpenComputers CE](#jsg-1201-on-opencomputers-ce)
 - **LanteaCraft** 0.2.5+ for Minecraft 1.21.1, with an OpenComputers port for 1.21.1 (see the note under [Connect the gate](#connect-the-gate))
 
 It is the OpenComputers version of the [Personal Dialer](../PersonalDialer/) and the [Gate Room](../StargateCommand/). It keeps the same address book, trusted iris codes and gate log, so a book written on one computer works on the other. It does not need the Auspex Gate Systems programs.
@@ -43,17 +44,45 @@ wget -f https://raw.githubusercontent.com/jarae1205-cpu/StargateJourney-Computer
 /tmp/install.lua
 ```
 
-This puts `gatedial` and `idc` in `/home/bin` and the `sgc` library in `/home/lib/sgc`. Run the installer again to update; it downloads every file before it changes anything. Your address book, iris codes and gate log stay as they are. Then `reboot`: OpenOS keeps the libraries it has loaded in memory, so until a reboot the computer keeps using the old ones.
+This puts `gatedial` and `idc` in `/home/bin` and the `sgc` library in `/home/lib/sgc`. Use the same commands on OpenComputers CE. Run the installer again to update; it downloads every file before it changes anything. Your address book, iris codes and gate log stay as they are. Then `reboot`: OpenOS keeps the libraries it has loaded in memory, so until a reboot the computer keeps using the old ones.
 
 ## Connect the gate
 
 - **SGCraft**: place SGCraft's OpenComputers interface block directly under the gate's base and connect it to the computer with cable. It shows up as a `stargate` component.
 - **JSG 1.12.2**: connect the gate's base block to the computer with cable. It is a `stargate` component too. To open and close the iris from the computer, set the iris mode to OC in the gate's GUI.
+- **JSG 1.20.1 (OpenComputers CE)**: put an Adapter against the gate's base block and cable the Adapter to the computer. CC: Tweaked has to be installed as well. See [JSG 1.20.1 on OpenComputers CE](#jsg-1201-on-opencomputers-ce).
 - **LanteaCraft**: connect the gate's base block to the computer with cable. gatedial handles LanteaCraft the same way as the ComputerCraft programs do; see the [LanteaCraft notes](../StargateCommand/README.md#lanteacraft-notes). But LanteaCraft 0.2.5 can't load alongside OpenComputers: Modernized 1.10.0 to 1.10.7, the OpenComputers port for 1.21.1: the game stops at startup with "Please register all drivers in the init phase". LanteaCraft adds its OpenComputers driver after OpenComputers has closed its driver list, so this needs a fix in LanteaCraft. Until then, use the ComputerCraft programs with LanteaCraft. gatedial's LanteaCraft support has only been tested against a simulated gate.
 
 JSG closes a wormhole by itself when no player has been nearby for 5 seconds ("Autoclose" in JSG's `stargates.cfg`). gatedial logs that as a close with the reason Autoclose. Raise the time or turn it off in that config if your computers should keep wormholes open on their own.
 
 Then run `gatedial`. Run `components` in the shell if the gate is not found.
+
+## JSG 1.20.1 on OpenComputers CE
+
+On Minecraft 1.20.1, Just Stargate Mod has no OpenComputers driver of its own. JSG 5.1.2.0 talks to CC: Tweaked and to OpenComputers 2: Reimagined, a different mod. [OpenComputers CE](https://modrinth.com/mod/opencomputers-ce), the 1.20.1 port of OpenComputers, can use any CC: Tweaked peripheral through its **Adapter** block. JSG's gate is one, so gatedial reaches it that way.
+
+You need, on Forge 1.20.1:
+
+- Just Stargate Mod 5.1.x
+- OpenComputers CE (1.9.1-snapshot-3 was checked)
+- CC: Tweaked. JSG only makes its gate a ComputerCraft peripheral when CC: Tweaked is installed, and OpenComputers CE only loads its ComputerCraft support then. You don't need a ComputerCraft computer.
+
+Setting it up:
+
+1. Put an OpenComputers **Adapter** against the gate's **base block**, the bottom middle block of the ring. A gate built with `/jsg buildgate` has its base one block into the ground.
+2. Cable the Adapter to the computer, or place the computer against the Adapter.
+3. Run `components` in the shell. The gate is listed as `stargate`.
+4. To open and close the iris from the computer, set the iris mode to OC in the gate's GUI.
+5. Install and run gatedial as above. If you installed gatedial before this version (2.1), run the installer again: it now also installs `sgc/jsg.lua`, the JSG 1.20.1 part of the library.
+
+What works, and what doesn't:
+
+- In the test harness (see [Tested](#tested)), these worked as they do with the ComputerCraft programs on JSG 1.20.1: dialing an address from the book, closing the wormhole, the iris, the automatic iris, incoming wormholes and the gate log. gatedial hands the whole address to the gate, and the gate dials it.
+- **Iris codes don't work with JSG 1.20.1 gates.** As in the ComputerCraft programs, gatedial can't send or check codes through a JSG 1.20.1 gate. Dialing an entry with a code still opens the wormhole, and gatedial says it couldn't send the code. JSG 1.20.1 has an iris code system of its own (`sendIrisCode` and a `stargate_iris_code_received` event); gatedial doesn't use it yet.
+- **An incoming wormhole doesn't say who is calling.** JSG puts the address in its wormhole events as a list, and OpenComputers signals can't carry lists. OpenComputers CE leaves it out and writes "Trying to push signal with an unsupported argument of type ..." in the game log, once per event. This warning is harmless. On your own dials gatedial already knows the address.
+- JSG marks its computer methods to be run on the game's main thread. CC: Tweaked does that for it, but OpenComputers CE calls them straight from the computer's own thread. Nothing in the test depends on this, and it hasn't been tried in a game. If the game log shows errors from JSG while gatedial dials or moves the iris, this is the likely cause, and it would need a fix in OpenComputers CE.
+
+Coming from **Auspex Gate Systems** (`pastebin run pAqHB264`)? AGS was written for JSG 1.12.2's own OpenComputers driver. JSG 1.20.1 names its methods and events differently. For example, the dialed address is `getDialedAddress()` instead of the `dialedAddress` field, and a locked chevron is `stargate_chevron_engaged` instead of `stargate_spin_chevron_engaged`. AGS wasn't tried here. gatedial doesn't need it.
 
 ## Screen
 
@@ -130,6 +159,14 @@ At the top of `gatedial.lua`:
 ## Tested
 
 **The console (gatedial 2.0)** has only been tried in a headless OpenOS test harness, with a simulated JSG 1.12.2 gate, on tier 3 (160x50) and tier 2 (80x25) screens: dialing, closing, an incoming wormhole with the automatic iris, iris codes accepted and rejected, the switches, the buttons by touch, adding an address and the gate log. It has not been tried in a game yet. The gate code underneath is the same as in gatedial 1.0, which was tested in the games below; if the console misbehaves, `screen = "classic"` brings back the 1.0 screen.
+
+**JSG 1.20.1 on OpenComputers CE** has only been tried in a headless OpenOS test harness, not in a game yet. The harness simulates a JSG 5.1.2.0 Milky Way gate behind an Adapter, built from the code of JSG 5.1.2.0 and OpenComputers CE 1.9.1-snapshot-3. It covers JSG's method results, the way OpenComputers CE converts them, and the signals with their address lists left out. It ran with and without OpenOS's `thread` library. What it covered:
+
+- The installer, run against this repository's files, installed `sgc/jsg.lua`. Before this version it didn't, and gatedial took the gate for a Stargate Journey interface and couldn't dial it.
+- gatedial found the gate, showed it as a Milky Way gate with its address, and dialed Abydos with `dialAddress` and `engageGate`. It named Abydos as the gate on the other side, and X closed the wormhole.
+- With the automatic iris on, another gate dialed in. "Unscheduled offworld activation" showed and the iris closed. The I key opened it again afterwards.
+- Dialing an entry with an iris code opened the wormhole and said the code couldn't be sent. Dialing an address with no gate failed with a message. The gate log showed the call to Abydos.
+- The test found one more bug, now fixed: after its own dial, gatedial showed "unknown gate" on the other side, because the address in JSG's events doesn't reach OpenComputers.
 
 **In a Minecraft 1.12.2 world** (Forge 14.23.5.2860) with OpenComputers 1.8.10 and Just Stargate Mod 4.11.2.8. Computers were cabled to the bases of two JSG Milky Way gates:
 

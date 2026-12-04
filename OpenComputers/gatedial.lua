@@ -2,7 +2,9 @@
 -- gatedial - a stargate dialing computer for OpenComputers (OpenOS)
 --
 -- For SGCraft (Greg Ewing's, and SGCraft 2.x) and Just Stargate Mod 1.12.2, through the
--- gate's "stargate" component. Uses the same address book (dialer_addresses.db), trusted
+-- gate's "stargate" component, and for Just Stargate Mod 1.20.1 on OpenComputers CE, whose
+-- Adapter block turns JSG's CC: Tweaked peripheral into a "stargate" component (CC: Tweaked
+-- has to be installed too). Uses the same address book (dialer_addresses.db), trusted
 -- iris codes (iris_codes.db) and gate log (gate_log.db) as the ComputerCraft programs.
 --
 --   Up / Down   pick an address          Enter   dial it
@@ -18,7 +20,7 @@
 -- with its chevrons. Set screen = "classic" below for the plain list of gatedial 1.0.
 --
 
-local VERSION = "2.0"
+local VERSION = "2.1"
 
 --
 -- CONFIGURATION
@@ -1406,7 +1408,7 @@ local function main()
     applyPalette(style.palette)
     layout()
     if book.notice then setMessage(book.notice, colors.yellow)
-    elseif not gate then setMessage("No stargate component found - connect the computer to the gate", colors.red)
+    elseif not gate then setMessage("No stargate found - cable the computer to the gate, or to an Adapter beside it", colors.red)
     else setMessage("Ready. Enter dials the selected address.", colors.lightGray) end
     local nextPoll = 0
     while running do
