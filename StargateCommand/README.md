@@ -63,7 +63,7 @@ The look is picked from the gate type, its Stargate Journey variant, or the mod 
 
 ![The Nox style](../imgs/GateRoomNox.png)
 
-*The Nox style dialing, with a wormhole open, and with the iris closed. Rendered from a headless test harness; not yet tried in a game.*
+*The Gate Room in the Nox style on an 80x39 monitor: dialing, with the wormhole open, and with the iris closed. The gate's variant is named `nox_forest`, so the look was picked by itself. Rendered from a headless test harness with a simulated Stargate Journey gate; not yet tried in a game.*
 
 Variants from resource packs are matched by name, so a variant called `lantea_gate` gets the Atlantis look.
 
@@ -288,7 +288,11 @@ The keys match the gate: 38 for a Milky Way gate, 35 for a Pegasus or Universe g
 
 The panel beside the DHD shows the gate, what it's doing, the address so far one chevron per line, and the address book's name for it ("To Abydos"). An incoming wormhole lights the caller's symbols, names the caller and locks the keys. If someone dials at the gate's own DHD block, or from another computer, the keys light up with it, and you can carry on from the screen.
 
-The arrows at the top of the panel change the look: **Milky Way** (sand-coloured keys, amber glow, red dome), **Pegasus** (slate, blue), **Universe** (dark, white), **Carter Addon Pack** (orange, blue dome), **Infinity** (pale blue-grey, lime), **LanteaCraft** (charcoal with pale carved symbols, amber light and an orange-red dome, after LanteaCraft's own DHD), **JSG** (a black DHD with orange light and a deep red dome), **SG Network** (dark stone, pale symbols, an orange dome, after SGCraft 2.x's DHD), **SG Network Pegasus** (the same with blue light and a blue dome) and **Replica** (after a 3D-printed DHD: slate keys with gold symbols that light up white, and a copper dome that glows warm white). It starts in the gate's own look (LanteaCraft's for LanteaCraft gates, JSG's for JSG Milky Way gates, SG Network for SGCraft 2.x gates) and remembers your choice.
+The arrows at the top of the panel change the look: **Milky Way** (sand-coloured keys, amber glow, red dome), **Pegasus** (slate, blue), **Universe** (dark, white), **Carter Addon Pack** (orange, blue dome), **Infinity** (pale blue-grey, lime), **LanteaCraft** (charcoal with pale carved symbols, amber light and an orange-red dome, after LanteaCraft's own DHD), **JSG** (a black DHD with orange light and a deep red dome), **SG Network** (dark stone, pale symbols, an orange dome, after SGCraft 2.x's DHD), **SG Network Pegasus** (the same with blue light and a blue dome), **Replica** (after a 3D-printed DHD: slate keys with gold symbols that light up white, and a copper dome that glows warm white) and **Nox** (old stone grown with moss and lichen, on a dark forest green screen, with the Milky Way DHD's amber glow and red dome). It starts in the gate's own look (LanteaCraft's for LanteaCraft gates, JSG's for JSG Milky Way gates, SG Network for SGCraft 2.x gates, Nox for a variant named with the word "nox") and remembers your choice.
+
+![The Nox look](../imgs/DHDNox.png)
+
+*The Nox look with four chevrons locked, on a gate whose variant is named `nox_forest`. Rendered from a headless test harness with a simulated Stargate Journey gate.*
 
 ![The JSG, SG Network and SG Network Pegasus looks](../imgs/DHDLooksMods.png)
 
@@ -339,7 +343,7 @@ A round DHD needs a monitor at least 4 blocks wide and 3 high. Smaller monitors,
 
 When the wormhole opens to an address book entry with an [iris code](#iris-codes-and-the-gate-log), the DHD sends the code, as the Gate Room does. With a wireless or ender modem it is also a [GDO](#gdo) relay. It leaves checking incoming codes to the Gate Room.
 
-Settings at the top of `dhd.lua`: `interfaceName`, `textScale`, `look` (fix the look: `"milky_way"`, `"pegasus"`, `"universe"`, `"carter"`, `"infinity"`, `"lanteacraft"`, `"jsg"`, `"sgnet"`, `"sgnet_pegasus"` or `"replica"`), `sendCodes`, `gdoRelay`, `clicks` (key clicks on an attached speaker), and how long to wait for the gate.
+Settings at the top of `dhd.lua`: `interfaceName`, `textScale`, `look` (fix the look: `"milky_way"`, `"pegasus"`, `"universe"`, `"carter"`, `"infinity"`, `"lanteacraft"`, `"jsg"`, `"sgnet"`, `"sgnet_pegasus"`, `"replica"` or `"nox"`), `sendCodes`, `gdoRelay`, `clicks` (key clicks on an attached speaker), and how long to wait for the gate.
 
 What it can't do:
 
