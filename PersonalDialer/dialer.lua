@@ -265,6 +265,8 @@ local THEMES = {
     pegasus   = { name = "Pegasus",       header = colors.blue,  title = colors.lightBlue, address = colors.lightBlue, lit = colors.lightBlue, master = colors.cyan,      button = colors.lightBlue },
     universe  = { name = "Universe",      header = colors.gray,  title = colors.white,     address = colors.lightGray, lit = colors.white,     master = colors.white,     button = colors.white },
     tollan    = { name = "Tollan",        header = colors.cyan,  title = colors.white,     address = colors.cyan,      lit = colors.lightBlue, master = colors.white,     button = colors.cyan },
+    -- the Nox homeworld: a mossy gate among the trees, the Nox's floating city above
+    nox       = { name = "Nox",           header = colors.green, title = colors.lime,      address = colors.lime,      lit = colors.orange,    master = colors.yellow,    button = colors.lime },
     classic   = { name = "Classic",       header = colors.brown, title = colors.yellow,    address = colors.yellow,    lit = colors.orange,    master = colors.yellow,    button = colors.yellow },
     sg1       = { name = "SG-1",          header = colors.gray,  title = colors.red,       address = colors.orange,    lit = colors.red,       master = colors.orange,    button = colors.red },
     -- the SGC's dialing computer screen: teal lines on black (the Gate Room's SGC Computer look)
@@ -285,7 +287,7 @@ local THEMES = {
     hybrid    = { name = "Legacy Hybrid", header = colors.blue,  title = colors.lightBlue, address = colors.lightBlue, lit = colors.orange,    master = colors.lightBlue, button = colors.lightBlue,
                   palette = { colors.orange, colors.red, colors.purple, colors.purple, colors.red, colors.orange, colors.white, colors.white } },
 }
-local THEME_ORDER = { "auto", "milky_way", "sg1", "sgc_computer", "movie", "origins", "continuum", "ark", "pegasus", "atlantis", "universe", "tollan", "classic", "infinity", "ori", "hybrid", "sgcraft", "cap", "network" }
+local THEME_ORDER = { "auto", "milky_way", "sg1", "sgc_computer", "movie", "origins", "continuum", "ark", "pegasus", "atlantis", "universe", "tollan", "nox", "classic", "infinity", "ori", "hybrid", "sgcraft", "cap", "network" }
 
 local GATE_TYPES = {
     { match = "milky_way", name = "Milky Way", theme = "milky_way" },
@@ -306,7 +308,7 @@ local VARIANT_THEMES = {
     { "infinity", "infinity" }, { "hybrid", "hybrid" }, { "legacy", "hybrid" }, { "destiny", "universe" },
     { "supergate", "ori" }, { "%f[%a]ori%f[%A]", "ori" }, { "carter", "cap" }, { "%f[%a]cap%f[%A]", "cap" },
     { "computer", "sgc_computer" },
-    { "%f[%a]network%f[%A]", "network" },
+    { "%f[%a]network%f[%A]", "network" }, { "%f[%a]nox%f[%A]", "nox" },
 }
 
 local STATE_STYLE = {
@@ -1857,10 +1859,64 @@ local RING_COLORS = {
     network  = { colors.gray, colors.black, colors.gray, colors.lightBlue },
     pegasus  = { colors.gray, colors.black, colors.gray, colors.lightBlue },
     atlantis = { colors.gray, colors.black, colors.gray, colors.cyan },
+    nox      = { colors.lightGray, colors.gray, colors.gray, colors.lightGray },
     -- black stone with teal edges and seams: the ring as a line drawing
     sgc_computer = { colors.black, colors.cyan, colors.black, colors.gray },
 }
 local atan2 = math.atan2 or math.atan
+
+-- a scatter for leaves, bark, grass and moss that doesn't form streaks: 0 to m - 1
+local function scatter(x, y, m)
+    local n = x * 157 + y * 311
+    return (n * n * 41 + n * 7 + x * 13) % m
+end
+
+-- the Nox theme's picture: trees either side of the gate, the canopy over it, the
+-- Nox's floating city in a gap in the leaves, and the forest floor (u, v in gate radii)
+local NOX_TREES = { { 1.3, 0.09, 1.0 }, { 1.78, 0.14, 1.2 }, { 2.5, 0.2, 1.45 }, { 3.45, 0.28, 1.75 } }
+local function noxForest(x, y, u, v, skyTop)
+    local au = math.abs(u)
+    local edge = -0.92 - 0.95 * math.max(0, 1 - (u / 1.2) ^ 2) + 0.1 * math.sin(u * 5.3)
+    if v < edge and not (v > edge - 0.12 and scatter(math.floor(x / 2), math.floor(y / 2), 3) == 0) then
+        local n = scatter(math.floor(x / 2), math.floor(y / 2), 29)
+        return n < 4 and colors.black or n < 10 and colors.green or colors.lime
+    end
+    for i = #NOX_TREES, 1, -1 do
+        local t = NOX_TREES[i]
+        if v <= t[3] then
+            local hw = t[2] * (1 + math.max(0, (v - (t[3] - 0.3)) / 0.3) * 0.7)
+            local off = au - t[1]
+            if math.abs(off) <= hw then
+                return (off > hw * 0.45 or scatter(x, math.floor(y / 4), 11) == 0) and colors.gray or colors.brown
+            end
+        end
+    end
+    if v > 0.84 then
+        if v < 0.89 or (au < 0.85 and v < 1.06) then return colors.gray end
+        local n = scatter(math.floor(x / 2), y, 19)
+        return n < 3 and colors.black or n < 6 and colors.lime or colors.green
+    end
+    local skyFloor = -0.62 - 0.5 * (u / 1.2) ^ 2
+    if au < 1.2 and v < skyFloor then
+        -- the city, smaller when there is little sky: a pale bowl under domes and spires
+        local k = math.min(1, (-1.1 - skyTop) / 0.8)
+        if k > 0.25 then
+            local top = k < 1 and skyTop + 0.4 * k or -1.5
+            local cu, cv = u / k, (v - top) / k
+            if cv >= 0 and cv <= 0.3 and math.abs(cu) <= 0.62 * (1 - (cv / 0.3) ^ 1.6) then
+                return (cv < 0.05 or cu < 0.15) and colors.white or colors.lightGray
+            end
+            if cv < 0 and ((cu / 0.19) ^ 2 + (cv / 0.17) ^ 2 <= 1 or ((math.abs(cu) - 0.36) / 0.1) ^ 2 + (cv / 0.09) ^ 2 <= 1) then
+                return colors.white
+            end
+            for _, sp in ipairs({ { 0, 0.36 }, { -0.21, 0.25 }, { 0.21, 0.25 }, { -0.5, 0.17 }, { 0.5, 0.17 } }) do
+                if cv < 0 and cv >= -sp[2] and math.abs(cu - sp[1]) <= 0.045 then return colors.white end
+            end
+        end
+        return colors.lightBlue
+    end
+    return colors.black
+end
 
 local function drawGatePicture(x0, y0, cols, rows, th)
     if cols < 4 or rows < 3 then return end
@@ -1872,12 +1928,17 @@ local function drawGatePicture(x0, y0, cols, rows, th)
     local cx, cy = w / 2, h / 2
     local R = math.min(w, h) / 2 / 1.1
     local cartoon = themeId == "infinity"
+    -- the Nox gate stands a little smaller among the trees, with sky above it
+    local nox = themeId == "nox"
+    if nox then R, cy = R * 0.74, cy + h * 0.07 end
     for y = 1, h do
         for x = 1, w do
             local c = colors.black
             if supergate then
                 local star = (x * 7919 + y * 104729 + (x * y) % 131) % 1009
                 if star < 9 then c = star < 3 and colors.white or colors.gray end
+            elseif nox then
+                c = noxForest(x, y, (x - 0.5 - cx) / R, (y - 0.5 - cy) / R, (0.5 - cy) / R)
             elseif cartoon then
                 -- Stargate Infinity: brown wall with lime light bars around the gate
                 c = colors.brown
@@ -1969,6 +2030,11 @@ local function drawGatePicture(x0, y0, cols, rows, th)
                     if themeId == "origins" and speck < 6 then c = rc[2] end
                     local n = x * 157 + y * 311
                     if themeId == "continuum" and (n * n * 41 + n * 7) % 1009 < (d > 0.93 and 130 or 60) then c = colors.white end
+                end
+                -- Nox: moss on the stone, thickest at the top
+                if nox and d > 0.86 and d <= 1 then
+                    local chance = (d > 0.9 and 26 or 9) + math.floor(math.max(0, math.cos(math.rad(a))) * 26)
+                    if scatter(x * 3 + 1, y * 5 + 2, 101) < chance then c = colors.green end
                 end
                 -- chevrons
                 if not supergate and d >= 0.8 and d <= 1.06 then
