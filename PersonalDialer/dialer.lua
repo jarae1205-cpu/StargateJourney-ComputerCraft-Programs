@@ -306,9 +306,10 @@ local VARIANT_THEMES = {
     { "%f[%a]ark%f[%A]", "ark" }, { "truth", "ark" },
     { "sg%-?1", "sg1" }, { "promo", "sg1" }, { "movie", "movie" }, { "atlantis", "atlantis" }, { "lantea", "atlantis" },
     { "infinity", "infinity" }, { "hybrid", "hybrid" }, { "legacy", "hybrid" }, { "destiny", "universe" },
+    { "%f[%a]nox%f[%A]", "nox" },
     { "supergate", "ori" }, { "%f[%a]ori%f[%A]", "ori" }, { "carter", "cap" }, { "%f[%a]cap%f[%A]", "cap" },
     { "computer", "sgc_computer" },
-    { "%f[%a]network%f[%A]", "network" }, { "%f[%a]nox%f[%A]", "nox" },
+    { "%f[%a]network%f[%A]", "network" },
 }
 
 local STATE_STYLE = {
