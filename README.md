@@ -57,6 +57,7 @@
 
 ## [gatedial for OpenComputers](./OpenComputers/)
  - The dialer for OpenComputers (OpenOS): SGCraft (Greg's original and 2.x), Just Stargate Mod for 1.12.2 and LanteaCraft
+ - Stargate Journey on Minecraft 1.20.1 too, with OpenComputers Community Edition and the [Stargate Journey for OpenComputers](./StargateJourneyOC/) add-on below
  - A gate room console on tier 2 and 3 screens: address book, big Dial, Close Gate and Iris buttons, switches for the automatic iris and the alarm, a GDO panel for iris codes, and the gate with a box for each chevron
  - Address book, dialing, iris, gate picture on a tier 3 screen, touch or keys
  - Iris codes and the gate log, through JSG's own GDO on JSG gates
@@ -125,6 +126,12 @@ A Forge 1.20.1 add-on for Stargate Journey:
  - SGC ramp grating, wall, hazard stripe and floor blocks
  - Includes the variants below
 
+### [Stargate Journey for OpenComputers](./StargateJourneyOC/)
+A Forge 1.20.1 add-on that lets OpenComputers Community Edition computers drive Stargate Journey gates:
+ - An OpenComputers Adapter next to a basic, crystal or advanced crystal interface gives the computer a component with the same name, methods and events as the CC: Tweaked peripheral
+ - Needed because OC:CE's own bridge for CC: Tweaked peripherals leaves out half of the interface's methods and never runs the ones that move the gate
+ - [gatedial](./OpenComputers/) uses it to dial Stargate Journey gates. Built against OC:CE 1.9.0-2 and CC: Tweaked 1.120.2; not tried in a game yet
+
 ### [Stargate Journey Variants](./StargateJourneyVariants/)
 A resource and data pack for Stargate Journey's Milky Way gate: Origins, Continuum, Ark of Truth and Infinity looks, made in the crystallizer.
 
@@ -144,7 +151,7 @@ Which of the stargate mods run on Minecraft 1.20.1, and what this repository has
 
 | Mod | Minecraft | Here |
 |---|---|---|
-| **Stargate Journey** | 1.20.1 (Forge) | every program, the [Stargate Command Addon](./StargateCommandAddon/) and the [variant pack](./StargateJourneyVariants/) with an Infinity look |
+| **Stargate Journey** | 1.20.1 (Forge) | every program, `gatedial` on OpenComputers Community Edition through the [OpenComputers add-on](./StargateJourneyOC/), the [Stargate Command Addon](./StargateCommandAddon/) and the [variant pack](./StargateJourneyVariants/) with an Infinity look |
 | **Just Stargate Mod** (JSG) | 1.20.1 (Forge and NeoForge, 5.1.x), and 1.12.2 | the ComputerCraft programs on 1.20.1, `gatedial` on 1.12.2, the [Infinity pack](./JSGInfinity/) and the [Infinity Stargate add-on](./JSGInfinityGate/) |
 | **Stargate Network** (SGCraft 2.x, the continuation of Greg's SGCraft) | 1.12.2 only; no 1.20.1 version found | the programs on 1.12.2; on 1.20.1, [Chevron Seven](./ChevronSeven/)'s Stargate Network gate and SG Computer Interface stand in for it |
 | **SGCraft** (Greg's original) | 1.7.10 to 1.12.2 | the programs, and `gatedial` |
@@ -174,7 +181,7 @@ Which of the stargate mods run on Minecraft 1.20.1, and what this repository has
 
 ## License
 
-MIT, see [LICENSE](./LICENSE), for the work added in this repository: the Personal Dialer, Stargate Command (Gate Room, Network Hub, Dial Home Device, GDO and the `sgc` library), Stargate Network, Stargate Hybrid Legacy, Chevron Seven, the Stargate Command Addon, the Infinity pack for JSG, and the tools that build the variant pack.
+MIT, see [LICENSE](./LICENSE), for the work added in this repository: the Personal Dialer, Stargate Command (Gate Room, Network Hub, Dial Home Device, GDO and the `sgc` library), Stargate Network, Stargate Hybrid Legacy, Chevron Seven, the Stargate Command Addon, Stargate Journey for OpenComputers, the Infinity pack for JSG, and the tools that build the variant pack.
 
 Not covered:
  - The programs by other authors (MilkyWay Stargate Dialing, SGC dialing, Stargate Dialing and the Window drawer test by Povstalec, Stargate Monitor by lukaskabc, Danger's Dialler by Danger) belong to their authors and keep their authors' terms.
