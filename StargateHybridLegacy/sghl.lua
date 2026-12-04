@@ -245,10 +245,14 @@ local THEMES = {
                chevOff = colors.brown, chevOn = colors.red,       chevCore = colors.yellow, horizon = colors.blue,      horizon2 = colors.blue,      sparkle = 0.06, accent = colors.red },
   network  = { name = "SG Network", ring = colors.gray,      rim = colors.black,     track = colors.black,     glyph = colors.cyan,      glyphLit = colors.white,
                chevOff = colors.blue,  chevOn = colors.lightBlue, chevCore = colors.white,  horizon = colors.blue,      horizon2 = colors.lightBlue, sparkle = 0.04, accent = colors.cyan },
+  -- the Nox homeworld: a Milky Way gate grown with moss in the forest (moss: share of mossy stone)
+  nox      = { name = "Nox",        ring = colors.gray,      rim = colors.green,     track = colors.gray,      glyph = colors.lightGray, glyphLit = colors.orange,
+               chevOff = colors.brown, chevOn = colors.orange,    chevCore = colors.yellow, horizon = colors.blue,      horizon2 = colors.lightBlue, sparkle = 0.03, accent = colors.lime,
+               moss = 0.14 },
   jsg      = { name = "JSG",        ring = colors.lightGray, rim = colors.gray,      track = colors.lightGray, glyph = colors.gray,      glyphLit = colors.orange,
                chevOff = colors.brown, chevOn = colors.orange,    chevCore = colors.yellow, horizon = colors.blue,      horizon2 = colors.lightBlue, sparkle = 0.08, accent = colors.orange },
 }
-local THEME_ORDER = { "auto", "sg1", "atlantis", "universe", "movie", "tollan", "infinity", "sgcraft", "network", "jsg" }
+local THEME_ORDER = { "auto", "sg1", "atlantis", "universe", "movie", "tollan", "nox", "infinity", "sgcraft", "network", "jsg" }
 
 -- Gate shapes, as fractions of the outer radius.
 --   inner: edge of the aperture        trackIn/trackOut: the symbol track
@@ -1632,6 +1636,10 @@ local function drawRing(t, x0, y0, w, h, st, th)
           if shape.segments then
             local s = (a / CHEVRON_STEP + 0.5) % 1
             if s < 0.04 or s > 0.96 then c = th.rim end
+          end
+          -- moss on the stone, thickest at the top
+          if th.moss and c == th.ring and noise(x, y, 0) < th.moss * (1 + 1.5 * math.max(0, math.cos(a))) then
+            c = colors.green
           end
           -- chevrons, clockwise from the top one
           local k = math.floor(a / CHEVRON_STEP + 0.5) % 9
