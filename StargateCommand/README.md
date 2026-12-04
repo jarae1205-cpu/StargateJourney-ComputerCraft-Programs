@@ -42,6 +42,7 @@ The look is picked from the gate type, its Stargate Journey variant, or the mod 
 | Atlantis | the `pegasus_atlantis` variant, and any variant with "lantea" in its name |
 | Universe | Universe gates: dark ring, white chevron lights |
 | Tollan | Tollan gates: slim white ring |
+| Nox | variants named with the word "nox" (e.g. `nox_forest`), or pick it with STYLE. The Nox homeworld from SG-1's "The Nox": the gate a little smaller in a forest clearing, its stone grown with moss, tall trees either side, and the Nox's floating city in a gap in the leaves above it |
 | Classic | Classic gates: bronze ring |
 | Infinity | variants with "infinity" in their name: the gate of the animated series *Stargate Infinity*. A cartoon gate with black ink outlines and dark claw chevrons that light lime-yellow, a white-blue whirlpool drawn with ink lines, in front of the brown gate room wall with its lime light bars |
 | Legacy Hybrid | variants with "hybrid" or "legacy" in their name: amber, red and purple chevrons with a blue master chevron |
@@ -59,6 +60,10 @@ The look is picked from the gate type, its Stargate Journey variant, or the mod 
 ![The Carter Addon Pack style](../imgs/GateRoomCAP.png)
 
 *The Gate Room's Carter Addon Pack style with a wormhole open, rendered from the test harness.*
+
+![The Nox style](../imgs/GateRoomNox.png)
+
+*The Nox style dialing, with a wormhole open, and with the iris closed. Rendered from a headless test harness; not yet tried in a game.*
 
 Variants from resource packs are matched by name, so a variant called `lantea_gate` gets the Atlantis look.
 
