@@ -130,7 +130,8 @@ A Forge 1.20.1 add-on for Stargate Journey:
 A Forge 1.20.1 add-on that lets OpenComputers Community Edition computers drive Stargate Journey gates:
  - An OpenComputers Adapter next to a basic, crystal or advanced crystal interface gives the computer a component with the same name, methods and events as the CC: Tweaked peripheral
  - Needed because OC:CE's own bridge for CC: Tweaked peripherals leaves out half of the interface's methods and never runs the ones that move the gate
- - [gatedial](./OpenComputers/) uses it to dial Stargate Journey gates. Built against OC:CE 1.9.0-2 and CC: Tweaked 1.120.2; not tried in a game yet
+ - [gatedial](./OpenComputers/) uses it to dial Stargate Journey gates
+ - Tested on a Forge 1.20.1 server with Stargate Journey 0.6.54, OC:CE 1.9.0-2 and CC: Tweaked 1.120.2: dialing from gatedial and the sgc library, by turning the ring and by engaging symbols
 
 ### [Stargate Journey Variants](./StargateJourneyVariants/)
 A resource and data pack for Stargate Journey's Milky Way gate: Origins, Continuum, Ark of Truth and Infinity looks, made in the crystallizer.

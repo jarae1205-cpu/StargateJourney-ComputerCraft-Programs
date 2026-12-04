@@ -168,6 +168,6 @@ At the top of `gatedial.lua`:
 
 *SGCraft 2.3.0 in a Minecraft 1.12.2 world. Left: the dialing computer, with all nine chevrons locked, the wormhole open and the code accepted. Right: the computer at the other gate, with the incoming wormhole and the code it accepted.*
 
-**Stargate Journey on OpenComputers Community Edition** has not been tried yet, in the game or in the test harness. gatedial drives it with the same gate code as the ComputerCraft programs, which are tested on Stargate Journey 0.6.54 gates. See the [add-on's notes](../StargateJourneyOC/README.md#tested) for what was checked.
+**Stargate Journey on OpenComputers Community Edition** was tried through the [add-on](../StargateJourneyOC/) on a Forge 1.20.1 server with Stargate Journey 0.6.54 and OC:CE 1.9.0-2, on a tier 3 screen. gatedial dialed a 9-chevron address from its address book with Enter, showed the open wormhole and all nine chevrons, closed it with X and quit with Q. The sgc library also dialed by turning the ring and with `engageSymbol`. The [add-on's notes](../StargateJourneyOC/README.md#tested) have the details.
 
 Please open an issue if a gate behaves differently.

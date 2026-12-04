@@ -13,6 +13,7 @@ import li.cil.oc.api.Network;
 import li.cil.oc.api.driver.NamedBlock;
 import li.cil.oc.api.machine.Arguments;
 import li.cil.oc.api.machine.Context;
+import li.cil.oc.api.machine.LimitReachedException;
 import li.cil.oc.api.network.Component;
 import li.cil.oc.api.network.ManagedPeripheral;
 import li.cil.oc.api.network.Node;
@@ -115,14 +116,17 @@ final class PeripheralEnvironment extends AbstractManagedEnvironment implements 
         Object[] in = Values.fromOC(args.toArray());
         MethodResult result;
         try {
+            if (call.mainThread && !ServerThread.onServerThread()) throw ServerThread.Needed.INSTANCE;
             if (call.method == null) {
                 result = ((IDynamicPeripheral) p).callMethod(access, lua, call.index, new ObjectArguments(in));
-            } else if (call.mainThread) {
-                Object[] r = ServerThread.call(() -> callJava(p, call.method, access, lua, in).getResult());
-                result = r == null ? MethodResult.of() : MethodResult.of(r);
             } else {
                 result = callJava(p, call.method, access, lua, in);
             }
+        } catch (ServerThread.Needed e) {
+            // Server-thread work, and this is the computer's thread: OpenComputers takes this
+            // as "call again on the server thread", and does, within a tick. The method had
+            // only read its arguments so far (Stargate Journey asks for the server thread first).
+            throw new LimitReachedException();
         } catch (LuaException e) {
             // an error in Lua, as on CC: Tweaked
             throw new IllegalArgumentException(e.getMessage() == null ? method + " failed" : e.getMessage());
@@ -203,13 +207,8 @@ final class PeripheralEnvironment extends AbstractManagedEnvironment implements 
         Access created = new Access(this, context);
         a = accesses.putIfAbsent(address, created);
         if (a != null) return a;
-        // normally attached in onConnect; the peripheral keeps its computer list on the server thread
-        IPeripheral p = peripheral;
-        try {
-            ServerThread.call(() -> { p.attach(created); return null; });
-        } catch (LuaException e) {
-            SGJourneyOC.LOG.warn("Could not attach a computer to {}: {}", type, e.getMessage());
-        }
+        // normally attached in onConnect; CC: Tweaked peripherals take attach from any thread
+        peripheral.attach(created);
         return created;
     }
 
