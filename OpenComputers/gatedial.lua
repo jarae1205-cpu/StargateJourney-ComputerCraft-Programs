@@ -1,8 +1,10 @@
 --
 -- gatedial - a stargate dialing computer for OpenComputers (OpenOS)
 --
--- For SGCraft (Greg Ewing's, and SGCraft 2.x) and Just Stargate Mod 1.12.2, through the
--- gate's "stargate" component. Uses the same address book (dialer_addresses.db), trusted
+-- For SGCraft (Greg Ewing's, and SGCraft 2.x), Just Stargate Mod 1.12.2 and LanteaCraft,
+-- through the gate's "stargate" component, and for Stargate Journey (Minecraft 1.20.1, with
+-- OpenComputers Community Edition) through an Adapter next to its interface, with the
+-- StargateJourneyOC add-on. Uses the same address book (dialer_addresses.db), trusted
 -- iris codes (iris_codes.db) and gate log (gate_log.db) as the ComputerCraft programs.
 --
 --   Up / Down   pick an address          Enter   dial it
@@ -940,7 +942,7 @@ local function drawConsoleHeader()
     if not gate then
         text(x, y, fit("NO STARGATE", w), colors.red)
         text(x, y + 1, fit("Cable the computer to the", w), colors.lightGray)
-        text(x, y + 2, fit("gate's base or interface", w), colors.lightGray)
+        text(x, y + 2, fit("gate, or an Adapter", w), colors.lightGray)
     else
         local addr = gate.localAddress
         if L.headH >= 6 then
@@ -1423,7 +1425,8 @@ local function main()
             if view == "log" then logPage = logPage - (e[5] or 0) else sel = sel - (e[5] or 0) end
             dirty = true
         elseif name == "component_added" or name == "component_removed" then
-            if e[3] == "stargate" then
+            -- "stargate", or a Stargate Journey interface through an Adapter
+            if Gate.isInterfaceType(e[3]) then
                 gate = Gate.find()
                 style = Styles.forGate(gate)
                 maxEnergy = gate and tonumber(gate:call("getMaxEnergyStored")) or nil

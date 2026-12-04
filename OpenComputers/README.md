@@ -5,6 +5,7 @@ A stargate dialing computer for **OpenComputers** (OpenOS), for the gate mods th
 - **SGCraft**: Greg Ewing's original (1.7.10) and SGCraft 2.x (1.12.2)
 - **Just Stargate Mod** for Minecraft 1.12.2 (JSG), Milky Way, Pegasus and Universe gates
 - **LanteaCraft** 0.2.5+ for Minecraft 1.21.1, with an OpenComputers port for 1.21.1 (see the note under [Connect the gate](#connect-the-gate))
+- **Stargate Journey** for Minecraft 1.20.1, with **OpenComputers Community Edition** (OC:CE) and the [Stargate Journey for OpenComputers](../StargateJourneyOC/) add-on from this repository. Stargate Journey only talks to CC: Tweaked; the add-on makes its interfaces OpenComputers components
 
 It is the OpenComputers version of the [Personal Dialer](../PersonalDialer/) and the [Gate Room](../StargateCommand/). It keeps the same address book, trusted iris codes and gate log, so a book written on one computer works on the other. It does not need the Auspex Gate Systems programs.
 
@@ -51,6 +52,8 @@ This puts `gatedial` and `idc` in `/home/bin` and the `sgc` library in `/home/li
 - **JSG 1.12.2**: connect the gate's base block to the computer with cable. It is a `stargate` component too. To open and close the iris from the computer, set the iris mode to OC in the gate's GUI.
 - **LanteaCraft**: connect the gate's base block to the computer with cable. gatedial handles LanteaCraft the same way as the ComputerCraft programs do; see the [LanteaCraft notes](../StargateCommand/README.md#lanteacraft-notes). But LanteaCraft 0.2.5 can't load alongside OpenComputers: Modernized 1.10.0 to 1.10.7, the OpenComputers port for 1.21.1: the game stops at startup with "Please register all drivers in the init phase". LanteaCraft adds its OpenComputers driver after OpenComputers has closed its driver list, so this needs a fix in LanteaCraft. Until then, use the ComputerCraft programs with LanteaCraft. gatedial's LanteaCraft support has only been tested against a simulated gate.
 
+- **Stargate Journey** (Minecraft 1.20.1): install OC:CE, CC: Tweaked and the [add-on](../StargateJourneyOC/). Place a basic, crystal or advanced crystal interface facing the gate, as for CC: Tweaked, put an OpenComputers **Adapter** against the interface and cable the Adapter to the computer. The interface shows up as a `basic_interface`, `crystal_interface` or `advanced_crystal_interface` component. gatedial dials it the same way the ComputerCraft programs do: symbol by symbol on the crystal interfaces, and by turning the ring on a Milky Way gate with a basic interface. Addresses are numbers, such as `26-6-14-31-11-29`. Iris codes go across as gate messages.
+
 JSG closes a wormhole by itself when no player has been nearby for 5 seconds ("Autoclose" in JSG's `stargates.cfg`). gatedial logs that as a close with the reason Autoclose. Raise the time or turn it off in that config if your computers should keep wormholes open on their own.
 
 Then run `gatedial`. Run `components` in the shell if the gate is not found.
@@ -89,7 +92,7 @@ X, I and A also work while the gate log is open.
 
 On a touch screen, tap an address to pick it and tap it again to dial. The buttons do the same as the keys. New and Edit ask their questions on the computer's keyboard.
 
-New and edit ask for a name, an address and the iris code to send when you dial it. When you edit, each question shows the current value in [brackets]: press Enter to keep it, or type `-` to clear it. Addresses are typed the way the gate shows them: SGCraft letters such as `WLDQ-DQB-MT`, or JSG symbol names separated by commas such as `Aquila, Cetus, Gemini, Leo, Scorpius, Orion`. An entry with the wrong kind of address for the gate is shown but not dialed.
+New and edit ask for a name, an address and the iris code to send when you dial it. When you edit, each question shows the current value in [brackets]: press Enter to keep it, or type `-` to clear it. Addresses are typed the way the gate shows them: Stargate Journey numbers such as `26-6-14-31-11-29`, SGCraft letters such as `WLDQ-DQB-MT`, or JSG symbol names separated by commas such as `Aquila, Cetus, Gemini, Leo, Scorpius, Orion`. An entry with the wrong kind of address for the gate is shown but not dialed.
 
 ## Iris codes
 
@@ -99,7 +102,7 @@ Iris codes work the same as in the [Gate Room](../StargateCommand/README.md#iris
 - When another gate dials in and sends a code, gatedial opens the iris if the code is trusted and answers "accepted". An unknown code gets "rejected", and the iris stays shut.
 - Trust codes with `idc add 1234 SG-1`. `idc` lists them, `idc remove 1234` stops trusting one and `idc log` prints the gate log.
 
-With SGCraft the codes go as gate messages, the same as from the ComputerCraft programs. JSG 1.12.2 has its own iris code system (the GDO), so gatedial uses that: the code arrives as JSG's `received_code` signal and the answer goes to the traveller's GDO.
+With SGCraft and Stargate Journey the codes go as gate messages, the same as from the ComputerCraft programs. JSG 1.12.2 has its own iris code system (the GDO), so gatedial uses that: the code arrives as JSG's `received_code` signal and the answer goes to the traveller's GDO.
 
 Turn on **Automatic iris** on the console (or press A) to close the iris whenever another gate dials in. The GDO panel shows the last code in each direction.
 
@@ -164,5 +167,7 @@ At the top of `gatedial.lua`:
 ![gatedial on SGCraft 2.3.0](../imgs/OpenComputersSGCraft2.jpg)
 
 *SGCraft 2.3.0 in a Minecraft 1.12.2 world. Left: the dialing computer, with all nine chevrons locked, the wormhole open and the code accepted. Right: the computer at the other gate, with the incoming wormhole and the code it accepted.*
+
+**Stargate Journey on OpenComputers Community Edition** has not been tried yet, in the game or in the test harness. gatedial drives it with the same gate code as the ComputerCraft programs, which are tested on Stargate Journey 0.6.54 gates. See the [add-on's notes](../StargateJourneyOC/README.md#tested) for what was checked.
 
 Please open an issue if a gate behaves differently.
