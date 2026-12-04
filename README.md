@@ -30,17 +30,17 @@
  - Address book with live search: add, edit, remove and reorder gates
  - Dials every gate type (Milky Way ring rotation or direct symbol engaging), plus SGCraft (original and 2.3), Lantea: Stargates, LanteaCraft and Just Stargate Mod gates
  - Chevron progress bar, gate state, incoming caller lookup and a gate picture
- - Auto-close after you step through, iris control, colour themes (SG-1, SGC Computer, Movie, Atlantis, Infinity, Legacy Hybrid, Stargate Network...)
+ - Auto-close after you step through, iris control, colour themes (SG-1, SGC Computer, Movie, Atlantis, Infinity, Nox, Legacy Hybrid, Stargate Network...)
  - Runs on the computer screen or an advanced monitor
 
 ![Personal Dialer image](./imgs/PersonalDialer.png)
 
 ## [Stargate Command: Gate Room, Network Hub, DHD and GDO](./StargateCommand/)
- - **Gate Room**: SGC style monitor with an animated gate in the look of its series (SG-1, Movie, Origins, Continuum, Ark of Truth, Atlantis/Lantea, Pegasus, Universe, Tollan, Classic, Infinity, Ori Supergate, Legacy Hybrid, SGCraft, Carter Addon Pack, Chevron Seven's Stargate Network gate) or its mod (JSG, Aunis, SGCraft 2.x's Stargate Network gates, LanteaCraft): turning ring, chevrons, kawoosh, iris, dialing computer panel and incoming wormhole alarm
+ - **Gate Room**: SGC style monitor with an animated gate in the look of its series (SG-1, Movie, Origins, Continuum, Ark of Truth, Atlantis/Lantea, Pegasus, Universe, Tollan, Nox, Classic, Infinity, Ori Supergate, Legacy Hybrid, SGCraft, Carter Addon Pack, Chevron Seven's Stargate Network gate) or its mod (JSG, Aunis, SGCraft 2.x's Stargate Network gates, LanteaCraft): turning ring, chevrons, kawoosh, iris, dialing computer panel and incoming wormhole alarm
  - **SGC Computer** style for the Gate Room: the gate in teal lines like the SGC's dialing computer screen, each symbol shown big over the gate as it is encoded, then filed in its numbered box
  - **Console** style for the Gate Room: a dialing console with an SGC badge, blue-titled panels and blue buttons down the left, and the gate on the right, whose iris closes to a white disc
  - **Network Hub**: touch screen of destination cards with portal colours and tabs, planned destinations for worlds you have not built yet
- - **Dial Home Device**: the show's DHD on a touch screen, two rings of symbol keys around a big dome. On Stargate Journey, Chevron Seven and Lantea gates each key locks its chevron as you press it; on SGCraft, LanteaCraft and JSG gates the dome dials the address. A cartouche from the address book shows the next key to press, or presses them all. **Where am I dialing?** is a guessing game: the keys of an address light up and you pick where it goes. Ten looks: Milky Way, Pegasus, Universe, Carter Addon Pack, Infinity, LanteaCraft, JSG, SG Network, SG Network Pegasus and Replica (slate and gold, after a 3D-printed DHD). Tried in a test harness so far, not yet in a game
+ - **Dial Home Device**: the show's DHD on a touch screen, two rings of symbol keys around a big dome. On Stargate Journey, Chevron Seven and Lantea gates each key locks its chevron as you press it; on SGCraft, LanteaCraft and JSG gates the dome dials the address. A cartouche from the address book shows the next key to press, or presses them all. **Where am I dialing?** is a guessing game: the keys of an address light up and you pick where it goes. Eleven looks: Milky Way, Pegasus, Universe, Carter Addon Pack, Infinity, LanteaCraft, JSG, SG Network, SG Network Pegasus, Replica (slate and gold, after a 3D-printed DHD) and Nox (stone grown with moss). Tried in a test harness so far, not yet in a game
  - **GDO**: a pocket computer that sends your iris code through the wormhole from the far gate, like the team's GDO in the show; the Gate Room at home opens its iris for a trusted code
  - Works with Stargate Journey (1.20.1), SGCraft (Greg's original and the 1.12.2 SGCraft 2.3), Lantea: Stargates (0.7.7.0+), LanteaCraft (1.21.1) and Just Stargate Mod (1.20.1)
  - Tested in a NeoForge 1.21.1 world with LanteaCraft 0.2.5 and CC: Tweaked: dialing both ways, the iris and LanteaCraft's GDO iris codes

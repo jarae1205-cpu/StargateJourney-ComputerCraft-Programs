@@ -3,8 +3,8 @@
 --   An SGC style gate room screen for an advanced monitor (CC: Tweaked)
 --
 --   Shows the gate the computer is connected to, drawn in the look of its
---   series (SG-1, Movie, Atlantis, Universe, Tollan, Classic, Infinity, Legacy
---   Hybrid, SGCraft) or its mod (JSG, Aunis, Stargate Network, LanteaCraft):
+--   series (SG-1, Movie, Atlantis, Universe, Tollan, Nox, Classic, Infinity,
+--   Legacy Hybrid, SGCraft) or its mod (JSG, Aunis, Stargate Network, LanteaCraft):
 --   chevrons lock one by one, the inner ring turns, the wormhole forms with a
 --   kawoosh and the iris closes over it. The Console look lays it out as a
 --   dialing console: panels down the left, the gate on the right.
