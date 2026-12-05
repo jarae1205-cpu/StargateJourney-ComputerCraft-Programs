@@ -127,7 +127,7 @@ A Forge 1.20.1 add-on for Stargate Journey:
  - Includes the variants below
 
 ### [Stargate Journey Variants](./StargateJourneyVariants/)
-A resource and data pack for Stargate Journey's Milky Way gate: Origins, Continuum, Ark of Truth and Infinity looks, made in the crystallizer.
+A resource and data pack for Stargate Journey's Milky Way gate: Origins, Continuum, Ark of Truth, Infinity and Nox looks, made in the crystallizer. Nox is the gate in the Nox's forest, its stone grown with moss.
 
 ### [Infinity Stargate for JSG](./JSGInfinityGate/)
 An add-on for Just Stargate Mod 1.20.1 (Forge): the gate from *Stargate Infinity*, built from its own base, ring and chevron blocks in JSG's pattern:
