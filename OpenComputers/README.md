@@ -50,7 +50,7 @@ wget -f https://raw.githubusercontent.com/jarae1205-cpu/StargateJourney-Computer
 /tmp/install.lua
 ```
 
-This puts `gatedial` and `idc` in `/home/bin` and the `sgc` library in `/home/lib/sgc`. Use the same commands on OpenComputers CE. Run them again to update; the installer downloads every file before it changes anything. Your address book, iris codes and gate log stay as they are. After an update with `wget`, `reboot`: OpenOS keeps the libraries it has loaded in memory, so until a reboot the computer keeps using the old ones. `pastebin run` clears them, so it needs no reboot.
+This puts `gatedial` and `idc` in `/home/bin` and the `sgc` library in `/home/lib/sgc`. Use the same commands on OpenComputers CE. Run them again to update; the installer downloads every file before it changes anything. Your address book, iris codes and gate log stay as they are. You don't need to reboot: the installer makes OpenOS forget the old `sgc` library it keeps in memory, so gatedial loads the new files the next time it starts.
 
 ## Connect the gate
 
