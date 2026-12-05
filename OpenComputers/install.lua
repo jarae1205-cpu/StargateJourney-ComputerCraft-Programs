@@ -78,6 +78,11 @@ for _, file in ipairs(downloaded) do
     f:write(file[2])
     f:close()
 end
+-- OpenOS keeps the libraries it has loaded in memory until a reboot: forget the old
+-- sgc library, so gatedial loads the new files the next time it starts
+for name in pairs(package.loaded) do
+    if name:match("^sgc%.") then package.loaded[name] = nil end
+end
 print("Installed. Cable the computer to a stargate (SGCraft's OpenComputers interface, a JSG 1.12.2 gate base,")
 print("or an Adapter against a JSG 1.20.1 gate base on OpenComputers CE), then run gatedial.")
 print("Trusted iris codes: idc add <code> [name]")
