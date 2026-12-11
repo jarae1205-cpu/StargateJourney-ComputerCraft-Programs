@@ -783,10 +783,15 @@ public class StargateRenderer implements BlockEntityRenderer<StargateBlockEntity
         }
 
         if (m.kind() == JsgParts.Kind.PEGASUS && m.glyphsOffTex() != null && m.glyphsOnTex() != null) {
-            drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.entityCutoutNoCull(m.glyphsOffTex())), slots, false, light);
+            int[] white = new int[]{255, 255, 255};
+            drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.entityCutoutNoCull(m.glyphsOffTex())), slots, false, light, white, 0.205, true);
             if (slots != null) {
-                drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.entityCutoutNoCull(m.glyphsOnTex())), slots, true, 15728880);
-                drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.eyes(m.glyphsOnTex())), slots, true, 15728880);
+                // a lit slot glows blue behind its glyph, as on the Atlantis gate
+                int[] blue = new int[]{46, 150, 255};
+                drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.entityCutoutNoCull(WHITE)), slots, true, 15728880, blue, 0.19, false);
+                drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.eyes(WHITE)), slots, true, 15728880, blue, 0.195, false);
+                drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.entityCutoutNoCull(m.glyphsOnTex())), slots, true, 15728880, white, 0.207, true);
+                drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.eyes(m.glyphsOnTex())), slots, true, 15728880, white, 0.208, true);
             }
         }
 
@@ -829,9 +834,11 @@ public class StargateRenderer implements BlockEntityRenderer<StargateBlockEntity
     }
 
     /** JSG's Pegasus glyphs: 36 squares round the ring, slot s at the clockwise angle 10 * (s + 1). */
-    private static void drawPegasusGlyphs(Pose p, VertexConsumer vc, @Nullable boolean[] slots, boolean lit, int light) {
+    private static void drawPegasusGlyphs(
+        Pose p, VertexConsumer vc, @Nullable boolean[] slots, boolean lit, int light, int[] tint, double z, boolean glyph
+    ) {
         double r = 4.2457504;
-        double half = 0.27;
+        double half = glyph ? 0.27 : 0.2;
         float cell = 1.0F / 6.0F;
 
         for (int s = 0; s < 36; s++) {
@@ -847,19 +854,19 @@ public class StargateRenderer implements BlockEntityRenderer<StargateBlockEntity
             double ry = -ux;
             double cx = r * ux;
             double cy = r * uy;
-            double z = lit ? 0.207 : 0.205;
-            float u0 = (float)(s % 6) * cell;
-            float v0 = (float)(s / 6) * cell;
+            float u0 = glyph ? (float)(s % 6) * cell : 0.0F;
+            float v0 = glyph ? (float)(s / 6) * cell : 0.0F;
+            float du = glyph ? cell : 1.0F;
             double[][] q = new double[][]{
                 {cx - rx * half + ux * half, cy - ry * half + uy * half},
                 {cx - rx * half - ux * half, cy - ry * half - uy * half},
                 {cx + rx * half - ux * half, cy + ry * half - uy * half},
                 {cx + rx * half + ux * half, cy + ry * half + uy * half}
             };
-            float[][] uv = new float[][]{{u0, v0}, {u0, v0 + cell}, {u0 + cell, v0 + cell}, {u0 + cell, v0}};
+            float[][] uv = new float[][]{{u0, v0}, {u0, v0 + du}, {u0 + du, v0 + du}, {u0 + du, v0}};
 
             for (int n = 0; n < 4; n++) {
-                vert(vc, p, q[n][0], q[n][1], z, uv[n][0], uv[n][1], 255, 255, 255, 255, light, 0.0F, 0.0F, 1.0F);
+                vert(vc, p, q[n][0], q[n][1], z, uv[n][0], uv[n][1], tint[0], tint[1], tint[2], 255, light, 0.0F, 0.0F, 1.0F);
             }
         }
     }

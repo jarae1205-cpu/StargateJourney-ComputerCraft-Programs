@@ -20,6 +20,7 @@ minecraft {
             if (project.hasProperty('rig')) {
                 systemProperty 'sgn.rig', 'true'
                 systemProperty 'sgn.rigOnly', project.property('rig')
+                args '--width', '1280', '--height', '720'
             }
             if (project.hasProperty('ownRings')) {
                 systemProperty 'sgn.ownRings', 'true'

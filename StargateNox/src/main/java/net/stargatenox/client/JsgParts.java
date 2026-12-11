@@ -183,6 +183,10 @@ public final class JsgParts {
         for (int var16 = 0; var16 < var5; var16++) {
             for (int var9 = 0; var9 < var14; var9++) {
                 int var10 = var6[var16 * var14 + var9];
+                if (var10 >>> 24 == 0) {
+                    var10 = 0;
+                }
+
                 int var11 = Math.min(255, Math.round((float)(var10 >> 16 & 0xFF) * var1));
                 int var12 = Math.min(255, Math.round((float)(var10 >> 8 & 0xFF) * var1));
                 int var13 = Math.min(255, Math.round((float)(var10 & 0xFF) * var1));
@@ -309,7 +313,7 @@ public final class JsgParts {
         "abrin", "poco_re", "olavii", "hamlinto", "hacemill", "salma", "danami", "zamilloz", "ecrumig", "alura", "lenchan", "avoniv",
         "ramnon", "illume", "aaxel", "arami", "ca_po", "acjesis", "amiwill", "setas", "tahnan", "baselai", "laylox", "once_el"
     };
-    private static final int GLYPH_CELL = 128;
+    private static final int GLYPH_CELL = 256;
 
     private record Image(ResourceLocation id, NativeImage image) {
     }
@@ -368,6 +372,10 @@ public final class JsgParts {
                 for (int y = 0; y < GLYPH_CELL; y++) {
                     for (int x = 0; x < GLYPH_CELL; x++) {
                         int c = px[y * GLYPH_CELL + x];
+                        if (c >>> 24 == 0) {
+                            c = 0;
+                        }
+
                         atlas.setPixelRGBA(ox + x, oy + y, c & 0xFF00FF00 | (c & 0xFF) << 16 | (c >> 16 & 0xFF));
                     }
                 }
@@ -430,8 +438,8 @@ public final class JsgParts {
         }
         String t = "textures/tesr/milkyway/";
         String p = mossy ? "nox_" : "mw_";
-        ResourceLocation stone = r.tex(p + "gatering", t + "gatering", mossy ? RING_GAIN : 1.0F, mossy);
-        ResourceLocation chevron = r.tex(p + "chevron", t + "chevron", mossy ? RING_GAIN : 1.0F, mossy);
+        ResourceLocation stone = r.tex(p + "gatering", t + "gatering", RING_GAIN, mossy);
+        ResourceLocation chevron = r.tex(p + "chevron", t + "chevron", RING_GAIN, mossy);
         ResourceLocation on = r.tex(p + "chevron_light", t + "chevron_light", 1.0F, mossy);
         ResourceLocation off = r.tex(p + "chevron_light_off", t + "chevron_light_off", 1.0F, mossy);
         if (stone == null || chevron == null || on == null || off == null) {
@@ -455,9 +463,9 @@ public final class JsgParts {
             return null;
         }
         String t = "textures/tesr/movie/";
-        ResourceLocation body = r.tex("movie_gate", t + "gate", 1.1F, false);
-        ResourceLocation band = r.tex("movie_ring", t + "ring", 1.1F, false);
-        ResourceLocation chevron = r.tex("movie_chevron", t + "chevron", 1.1F, false);
+        ResourceLocation body = r.tex("movie_gate", t + "gate", 1.15F, false);
+        ResourceLocation band = r.tex("movie_ring", t + "ring", 1.15F, false);
+        ResourceLocation chevron = r.tex("movie_chevron", t + "chevron", 1.15F, false);
         if (body == null || band == null || chevron == null) {
             return null;
         }
@@ -477,8 +485,8 @@ public final class JsgParts {
             return null;
         }
         String t = "textures/tesr/pegasus/";
-        ResourceLocation stone = r.tex("pegasus_gatering", t + "gatering", 1.1F, false);
-        ResourceLocation chevron = r.tex("pegasus_chevron", t + "chevron", 1.0F, false);
+        ResourceLocation stone = r.tex("pegasus_gatering", t + "gatering", RING_GAIN, false);
+        ResourceLocation chevron = r.tex("pegasus_chevron", t + "chevron", RING_GAIN, false);
         ResourceLocation on = r.tex("pegasus_chevron_light", t + "chevron_light", 1.0F, false);
         ResourceLocation off = r.tex("pegasus_chevron_light_off", t + "chevron_light_off", 1.0F, false);
         ResourceLocation glyphsOn = r.pegasusGlyphs("pegasus_glyphs_on", true);
@@ -506,8 +514,8 @@ public final class JsgParts {
             }
         }
         String t = "textures/tesr/universe/";
-        ResourceLocation body = r.tex("universe_gate", t + "universe_gate", 1.0F, false);
-        ResourceLocation chev = r.tex("universe_chevron", t + "universe_chevron", 1.0F, false);
+        ResourceLocation body = r.tex("universe_gate", t + "universe_gate", 1.2F, false);
+        ResourceLocation chev = r.tex("universe_chevron", t + "universe_chevron", 1.2F, false);
         ResourceLocation on = r.tex("universe_chevron_light", t + "universe_chevron_light", 1.0F, false);
         ResourceLocation off = r.tex("universe_chevron_light_off", t + "universe_chevron_light_off", 1.0F, false);
         if (body == null || chev == null || on == null || off == null) {

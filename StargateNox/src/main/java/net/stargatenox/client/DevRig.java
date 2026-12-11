@@ -323,8 +323,11 @@ public final class DevRig {
         }
 
         double z = 100.5;
+        server(DevRig::clearSlimes);
         camera(0.5, 7.0, z - 6.0, 0.0F, 13.0F);
         wait(160);
+        server(DevRig::clearSlimes);
+        wait(2);
         shot("row_00_overview");
         camera(0.5, 1.6, z + 2.0, 0.0F, 4.0F);
         wait(40);
@@ -343,6 +346,7 @@ public final class DevRig {
 
         int[][] dials = {{0, 1}, {2, 4}, {4, 3}, {1, 2}};
         for (int[] d : dials) {
+            server(DevRig::clearSlimes);
             final int from = d[0];
             final int to = d[1];
             String name = GateType.ROW[from].id();
@@ -364,6 +368,11 @@ public final class DevRig {
             server(srv -> gate(srv, ROW[from]).closeConnection());
             wait(60);
         }
+    }
+
+    /** Flat worlds spawn slimes; they get in the way of the pictures. */
+    private static void clearSlimes(IntegratedServer srv) {
+        srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withSuppressedOutput(), "kill @e[type=minecraft:slime]");
     }
 
     private static void noxDais() {
