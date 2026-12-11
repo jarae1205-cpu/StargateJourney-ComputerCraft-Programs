@@ -40,11 +40,17 @@ The gatedial 1.0 screen is still there: set `screen = "classic"` (see [Settings]
 You need an internet card. In the OpenOS shell:
 
 ```
+pastebin run XXXXXXXX
+```
+
+`XXXXXXXX` is a placeholder: the paste isn't up yet. Until it is, install with these two lines instead:
+
+```
 wget -f https://raw.githubusercontent.com/jarae1205-cpu/StargateJourney-ComputerCraft-Programs/main/OpenComputers/install.lua /tmp/install.lua
 /tmp/install.lua
 ```
 
-This puts `gatedial` and `idc` in `/home/bin` and the `sgc` library in `/home/lib/sgc`. Use the same commands on OpenComputers CE. Run the installer again to update; it downloads every file before it changes anything. Your address book, iris codes and gate log stay as they are. Then `reboot`: OpenOS keeps the libraries it has loaded in memory, so until a reboot the computer keeps using the old ones.
+This puts `gatedial` and `idc` in `/home/bin` and the `sgc` library in `/home/lib/sgc`. Use the same commands on OpenComputers CE. Run them again to update; the installer downloads every file before it changes anything. Your address book, iris codes and gate log stay as they are. You don't need to reboot: the installer makes OpenOS forget the old `sgc` library it keeps in memory, so gatedial loads the new files the next time it starts.
 
 ## Connect the gate
 
