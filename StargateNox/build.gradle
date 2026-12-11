@@ -1,0 +1,78 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[7.0,8)'
+    id 'net.minecraftforge.renamer' version '1.1.8+'
+}
+
+version = mod_version
+group = mod_group_id
+base.archivesName = mod_id
+
+minecraft {
+    mappings channel: mapping_channel, version: minecraft_version
+    runs {
+        configureEach {
+            workingDir.convention layout.projectDirectory.dir('run')
+        }
+        register('client') {
+            workingDir = layout.projectDirectory.dir('run/client')
+            // the in-game test rig: ./gradlew runClient -Prig=row (add -PownRings to skip JSG's models)
+            if (project.hasProperty('rig')) {
+                systemProperty 'sgn.rig', 'true'
+                systemProperty 'sgn.rigOnly', project.property('rig')
+            }
+            if (project.hasProperty('ownRings')) {
+                systemProperty 'sgn.ownRings', 'true'
+            }
+        }
+        register('server') { args '--nogui' }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:$minecraft_version-$forge_version")
+    // Optional mods Stargate Nox works with. Players install them themselves; they are not packed
+    // into the jar. Here they are also on the classpath of runClient and runServer.
+    implementation renamer.dependency("maven.modrinth:jsg:$jsg_version")
+    implementation renamer.dependency("maven.modrinth:jsg-core:$jsg_core_version")
+    implementation renamer.dependency("maven.modrinth:cc-tweaked:$cc_version")
+}
+
+renamer.mappings.from minecraft.dependency.toSrgFile
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+
+tasks.named('jar', Jar) {
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_id,
+                'Specification-Vendor'  : 'Stargate Nox',
+                'Specification-Version' : '1',
+                'Implementation-Title'  : 'stargate-nox',
+                'Implementation-Version': project.jar.archiveVersion,
+                'Implementation-Vendor' : 'Stargate Nox'
+        ])
+    }
+    archiveClassifier = 'unobfuscated'
+}
+
+// the jar players install (SRG names)
+renamer.classes(tasks.named('jar', Jar)) {
+    archiveClassifier = ''
+}
+
+tasks.named('build') { dependsOn 'renameJar' }

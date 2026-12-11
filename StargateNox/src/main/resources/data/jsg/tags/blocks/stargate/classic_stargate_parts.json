@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "stargatenox:jsg_nox_stargate_ring",
+      "required": false
+    },
+    {
+      "id": "stargatenox:jsg_nox_stargate_chevron",
+      "required": false
+    },
+    {
+      "id": "stargatenox:jsg_atlantis_stargate_ring",
+      "required": false
+    },
+    {
+      "id": "stargatenox:jsg_atlantis_stargate_chevron",
+      "required": false
+    },
+    {
+      "id": "stargatenox:jsg_ori_stargate_ring",
+      "required": false
+    },
+    {
+      "id": "stargatenox:jsg_ori_stargate_chevron",
+      "required": false
+    }
+  ]
+}

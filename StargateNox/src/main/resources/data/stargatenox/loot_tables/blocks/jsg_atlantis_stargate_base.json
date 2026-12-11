@@ -1,0 +1,53 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "stargatenox:jsg_atlantis_stargate_base",
+          "functions": [
+            {
+              "function": "minecraft:copy_nbt",
+              "source": "block_entity",
+              "ops": [
+                {
+                  "op": "replace",
+                  "source": "itemHandler",
+                  "target": "itemHandler"
+                },
+                {
+                  "op": "replace",
+                  "source": "config",
+                  "target": "config"
+                },
+                {
+                  "op": "replace",
+                  "source": "stargateEnergyManager",
+                  "target": "stargateEnergyManager"
+                },
+                {
+                  "op": "replace",
+                  "source": "stargateId",
+                  "target": "stargateId"
+                },
+                {
+                  "op": "replace",
+                  "source": "staticAddresses",
+                  "target": "staticAddresses"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

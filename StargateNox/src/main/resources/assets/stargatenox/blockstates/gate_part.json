@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "low=true": { "model": "stargatenox:block/nox_stargate" },
+    "low=false": { "model": "stargatenox:block/nox_stargate" }
+  }
+}

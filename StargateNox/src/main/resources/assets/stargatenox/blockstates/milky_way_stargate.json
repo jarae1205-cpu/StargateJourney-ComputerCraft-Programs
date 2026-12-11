@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stargatenox:block/milky_way_stargate"
+    },
+    "facing=east": {
+      "model": "stargatenox:block/milky_way_stargate"
+    },
+    "facing=south": {
+      "model": "stargatenox:block/milky_way_stargate"
+    },
+    "facing=west": {
+      "model": "stargatenox:block/milky_way_stargate"
+    }
+  }
+}

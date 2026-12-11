@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "stargatenox:milky_way_stargate"
+    },
+    {
+      "item": "stargatenox:movie_stargate"
+    },
+    {
+      "item": "stargatenox:pegasus_stargate"
+    },
+    {
+      "item": "stargatenox:ori_stargate"
+    },
+    {
+      "item": "stargatenox:universe_stargate"
+    },
+    {
+      "item": "stargatenox:dhd"
+    },
+    {
+      "item": "minecraft:stone_bricks"
+    },
+    {
+      "item": "minecraft:stone_bricks"
+    },
+    {
+      "item": "minecraft:stone_bricks"
+    }
+  ],
+  "result": {
+    "item": "stargatenox:gate_row"
+  }
+}

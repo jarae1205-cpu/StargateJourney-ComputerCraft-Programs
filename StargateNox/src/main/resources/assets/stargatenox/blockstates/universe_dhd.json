@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=south": {
+      "model": "stargatenox:block/universe_dhd"
+    },
+    "facing=west": {
+      "model": "stargatenox:block/universe_dhd",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "stargatenox:block/universe_dhd",
+      "y": 180
+    },
+    "facing=east": {
+      "model": "stargatenox:block/universe_dhd",
+      "y": 270
+    }
+  }
+}

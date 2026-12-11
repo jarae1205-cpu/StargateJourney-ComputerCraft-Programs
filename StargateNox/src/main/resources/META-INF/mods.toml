@@ -1,0 +1,40 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="stargatenox"
+version="1.3.0"
+displayName="Stargate Nox"
+authors="Stargate Nox"
+description='''The Nox Stargate and its neighbours: a mossy, overgrown gate that draws Just Stargate Mod's real gate when JSG is installed (read from your JSG at run time, nothing copied). Dial it from a DHD, a Carter DHD or a curved DHD: the ring turns, the chevrons lock one by one, the kawoosh bursts out and you walk through to the other gate. New in 1.3.0: five more gates, the Milky Way, Movie, Pegasus, Ori and Universe Stargates, each with its own DHD, and a Gate Row that builds all five side by side on a stone-brick plaza with a DHD in front of each. With an iris, a Nox Gate Dais that builds the gate on a stone dais with a red ramp and a DHD, twelve gate ramps and platforms (stone, sandstone, nether, magma, temple, round, SGC, Destiny, mossy, Atlantis and more) that build a gate on top, JSG Atlantis and Ori gates that wear the ring looks of SGCraft's Atlantis and Ori gates (read from the SGCraft 1.7.10 jar in your mods folder), and CC: Tweaked dialing (run "noxgate" on a computer next to a gate or DHD). The JSG gates are made for JSG 6 with JSG Core; with an older JSG they switch themselves off and the rest of the mod works as normal. The gate symbols and the round DHD model come from SGCraft by Greg Ewing (MIT licence, see LICENSE-SGCraft.txt).'''
+
+[[dependencies.stargatenox]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.stargatenox]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"
+
+# optional: CC: Tweaked computers can dial gates and work the iris when it is installed
+[[dependencies.stargatenox]]
+modId="computercraft"
+mandatory=false
+versionRange="[1.100,)"
+ordering="AFTER"
+side="BOTH"
+
+# optional: with Just Stargate Mod installed, Stargate Nox adds a Nox gate that is a real JSG gate
+[[dependencies.stargatenox]]
+modId="jsg"
+mandatory=false
+versionRange="[5.1.2.0,)"
+ordering="AFTER"
+side="BOTH"
