@@ -84,6 +84,10 @@ What works, and what doesn't:
 
 Coming from **Auspex Gate Systems** (`pastebin run X0QSjYkm`)? AGS was written for JSG 1.12.2's own OpenComputers driver. JSG 1.20.1 names its methods and events differently. For example, the dialed address is `getDialedAddress()` instead of the `dialedAddress` field, and a locked chevron is `stargate_chevron_engaged` instead of `stargate_spin_chevron_engaged`. AGS wasn't tried here. gatedial doesn't need it.
 
+![Auspex Gate Systems](../imgs/AuspexGateSystems.png)
+
+*This is Auspex Gate Systems, not gatedial. Left: its gate entries, with a History tab. Middle: the gate, with Dial, Add Entry and Edit Entry above it. Right: the Milky Way glyphs. Six are picked for the address and the Origin button is at the top. Bottom: the gate's energy, capacitors and iris durability, and this gate's Milky Way, Universe and Pegasus addresses.*
+
 ## Screen
 
 A tier 2 screen and graphics card is enough. gatedial uses the largest resolution the graphics card and screen allow.
