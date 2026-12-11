@@ -82,7 +82,11 @@ What works, and what doesn't:
 - **An incoming wormhole doesn't say who is calling.** JSG puts the address in its wormhole events as a list, and OpenComputers signals can't carry lists. OpenComputers CE leaves it out and writes "Trying to push signal with an unsupported argument of type ..." in the game log, once per event. This warning is harmless. On your own dials gatedial already knows the address.
 - JSG marks its computer methods to be run on the game's main thread. CC: Tweaked does that for it, but OpenComputers CE calls them straight from the computer's own thread. Nothing in the test depends on this, and it hasn't been tried in a game. If the game log shows errors from JSG while gatedial dials or moves the iris, this is the likely cause, and it would need a fix in OpenComputers CE.
 
-Coming from **Auspex Gate Systems** (`pastebin run X0QSjYkm`)? AGS was written for JSG 1.12.2's own OpenComputers driver. JSG 1.20.1 names its methods and events differently. For example, the dialed address is `getDialedAddress()` instead of the `dialedAddress` field, and a locked chevron is `stargate_chevron_engaged` instead of `stargate_spin_chevron_engaged`. AGS wasn't tried here. gatedial doesn't need it.
+Coming from **Auspex Gate Systems** (AGS)? `pastebin run X0QSjYkm` installs it from [TheRedCreations' copy](https://github.com/TheRedCreations/AuspexGateSystems), which carries on ShicKla's original. AGS was written for JSG 1.12.2's own OpenComputers driver, and that copy's dialer (0.8.40) still is. JSG 1.20.1 names its methods and events differently. For example, the dialed address is `getDialedAddress()` instead of the `dialedAddress` field, and a locked chevron is `stargate_chevron_engaged` instead of `stargate_spin_chevron_engaged`. TheRedCreations has started a version for 1.20, but as of December 2026 it has no program yet. AGS wasn't tried here. gatedial doesn't need it.
+
+![Auspex Gate Systems on a JSG Milky Way gate](../imgs/AuspexGateSystems.png)
+
+*Auspex Gate Systems on a JSG Milky Way gate. Left: the gate entries. Middle: the gate ring, and beside it the glyphs picked from the list on the right. Right: the Milky Way glyphs. Bottom: the gate's status and its Milky Way, Universe and Pegasus addresses.*
 
 ## Screen
 
