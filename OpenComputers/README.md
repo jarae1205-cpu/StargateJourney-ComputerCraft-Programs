@@ -82,7 +82,7 @@ What works, and what doesn't:
 - **An incoming wormhole doesn't say who is calling.** JSG puts the address in its wormhole events as a list, and OpenComputers signals can't carry lists. OpenComputers CE leaves it out and writes "Trying to push signal with an unsupported argument of type ..." in the game log, once per event. This warning is harmless. On your own dials gatedial already knows the address.
 - JSG marks its computer methods to be run on the game's main thread. CC: Tweaked does that for it, but OpenComputers CE calls them straight from the computer's own thread. Nothing in the test depends on this, and it hasn't been tried in a game. If the game log shows errors from JSG while gatedial dials or moves the iris, this is the likely cause, and it would need a fix in OpenComputers CE.
 
-Coming from **Auspex Gate Systems** (`pastebin run X0QSjYkm`)? AGS was written for JSG 1.12.2's own OpenComputers driver. JSG 1.20.1 names its methods and events differently. For example, the dialed address is `getDialedAddress()` instead of the `dialedAddress` field, and a locked chevron is `stargate_chevron_engaged` instead of `stargate_spin_chevron_engaged`. AGS wasn't tried here. gatedial doesn't need it.
+Coming from **Auspex Gate Systems** (`pastebin run pAqHB264`)? AGS was written for JSG 1.12.2's own OpenComputers driver. JSG 1.20.1 names its methods and events differently. For example, the dialed address is `getDialedAddress()` instead of the `dialedAddress` field, and a locked chevron is `stargate_chevron_engaged` instead of `stargate_spin_chevron_engaged`. AGS wasn't tried here. gatedial doesn't need it.
 
 ## Screen
 
