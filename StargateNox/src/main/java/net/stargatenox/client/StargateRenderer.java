@@ -784,14 +784,15 @@ public class StargateRenderer implements BlockEntityRenderer<StargateBlockEntity
 
         if (m.kind() == JsgParts.Kind.PEGASUS && m.glyphsOffTex() != null && m.glyphsOnTex() != null) {
             int[] white = new int[]{255, 255, 255};
-            drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.entityCutoutNoCull(m.glyphsOffTex())), slots, false, light, white, 0.205, true);
+            drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.entityCutoutNoCull(m.glyphsOffTex())), slots, false, light, white, 0.2225, true);
+            // JSG's ring face is at z 0.21 to 0.22 here, so the glyphs sit just in front of it
             if (slots != null) {
                 // a lit slot glows blue behind its glyph, as on the Atlantis gate
                 int[] blue = new int[]{46, 150, 255};
-                drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.entityCutoutNoCull(WHITE)), slots, true, 15728880, blue, 0.19, false);
-                drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.eyes(WHITE)), slots, true, 15728880, blue, 0.195, false);
-                drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.entityCutoutNoCull(m.glyphsOnTex())), slots, true, 15728880, white, 0.207, true);
-                drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.eyes(m.glyphsOnTex())), slots, true, 15728880, white, 0.208, true);
+                drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.entityCutoutNoCull(WHITE)), slots, true, 15728880, blue, 0.222, false);
+                drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.eyes(WHITE)), slots, true, 15728880, blue, 0.2223, false);
+                drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.entityCutoutNoCull(m.glyphsOnTex())), slots, true, 15728880, white, 0.2228, true);
+                drawPegasusGlyphs(ps.last(), buf.getBuffer(RenderType.eyes(m.glyphsOnTex())), slots, true, 15728880, white, 0.2231, true);
             }
         }
 
