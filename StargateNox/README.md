@@ -24,7 +24,7 @@ The **Gate Row** item builds all five 10 blocks apart on a stone-brick plaza, ea
 
 ![Dialing](../imgs/StargateNoxDialing.jpg)
 
-*Milky Way dialing the Movie gate, Pegasus dialing Universe, and Universe dialing Ori.*
+*Milky Way dialing the Movie gate, Pegasus dialing Universe (the light runs round its glyphs to each chevron), and Universe dialing Ori.*
 
 ![The DHDs](../imgs/StargateNoxDHDs.jpg)
 
