@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stargatenox:block/curved_dhd"
+    },
+    "facing=east": {
+      "model": "stargatenox:block/curved_dhd"
+    },
+    "facing=south": {
+      "model": "stargatenox:block/curved_dhd"
+    },
+    "facing=west": {
+      "model": "stargatenox:block/curved_dhd"
+    }
+  }
+}

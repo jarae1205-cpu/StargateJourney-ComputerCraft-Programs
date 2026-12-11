@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  S",
+    " SB",
+    "SBB"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:polished_blackstone_stairs"
+    },
+    "B": {
+      "item": "minecraft:black_concrete"
+    }
+  },
+  "result": {
+    "item": "stargatenox:gate_ramp_destiny",
+    "count": 1
+  }
+}

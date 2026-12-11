@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "  S",
+    " SB",
+    "SBB"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:nether_brick_stairs"
+    },
+    "B": {
+      "item": "minecraft:nether_bricks"
+    }
+  },
+  "result": {
+    "item": "stargatenox:gate_ramp_nether",
+    "count": 1
+  }
+}

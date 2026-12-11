@@ -1,0 +1,25 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "jsg"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "stargatenox:jsg_atlantis_stargate_ring"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "jsg:milkyway_stargate_ring"
+    },
+    {
+      "item": "minecraft:prismarine_shard"
+    }
+  ],
+  "result": {
+    "item": "stargatenox:jsg_atlantis_stargate_ring",
+    "count": 1
+  }
+}

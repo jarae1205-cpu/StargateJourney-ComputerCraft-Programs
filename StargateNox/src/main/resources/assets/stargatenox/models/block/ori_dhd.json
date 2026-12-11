@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "forge:obj",
+  "model": "stargatenox:models/block/sg_dhd.obj",
+  "flip_v": false,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "top": "stargatenox:block/ori_dhd_top",
+    "side": "stargatenox:block/ori_dhd_side",
+    "block": "stargatenox:block/ori_dhd_block",
+    "button": "stargatenox:block/ori_dhd_button",
+    "particle": "stargatenox:block/ori_dhd_side"
+  }
+}

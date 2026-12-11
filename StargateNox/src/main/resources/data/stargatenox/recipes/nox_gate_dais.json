@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [" N ", "RCR", "PPP"],
+  "key": {
+    "N": { "item": "stargatenox:nox_stargate" },
+    "C": { "item": "stargatenox:carter_dhd" },
+    "R": { "item": "minecraft:red_nether_bricks" },
+    "P": { "item": "minecraft:polished_deepslate" }
+  },
+  "result": { "item": "stargatenox:nox_gate_dais" }
+}

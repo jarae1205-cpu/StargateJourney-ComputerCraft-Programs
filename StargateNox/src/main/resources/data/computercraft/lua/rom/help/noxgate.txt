@@ -1,0 +1,14 @@
+noxgate dials Stargates from the Stargate Nox mod. Put the computer, or a modem connected to it, next to a Stargate, any block of its ring, or a DHD.
+
+ex:
+"noxgate" opens the dialing screen: click a gate or press its number to dial it, C closes the wormhole, I opens or closes the iris.
+"noxgate list" lists the gates you can dial.
+"noxgate dial Nox Glade" dials the gate called Nox Glade. An address like 12-5-30-2-19-7 works too.
+"noxgate close" closes the wormhole.
+"noxgate iris" opens or closes the iris.
+"monitor top noxgate" shows the dialing screen on a monitor; touch a gate to dial it.
+
+In your own programs: local sg = peripheral.find("noxgate")
+sg.getStatus() (everything below in one table), sg.getName(), sg.getAddress(), sg.getGateType(), sg.getState(), sg.isOpen(), sg.getChevronsLocked(), sg.getConnectedGate(), sg.isOutgoing(), sg.getGates(), sg.dial(nameOrAddress), sg.disconnect(), sg.hasIris(), sg.getIrisType(), sg.isIrisClosed(), sg.openIris(), sg.closeIris(), sg.toggleIris()
+
+Events (the first value is the peripheral's name): noxgate_dialing, noxgate_incoming, noxgate_chevron_locked (number, symbol), noxgate_open (gate, outgoing), noxgate_closed, noxgate_traveller (who, "in" or "out"), noxgate_blocked (who), noxgate_iris (closed)

@@ -1,0 +1,151 @@
+Stargate Nox 1.3.0
+
+1. Install Forge 47 for Minecraft 1.20.1. Stargate Nox needs nothing else.
+   Add these too if you want them (all optional):
+     - Just Stargate Mod (JSG) 6 with JSG: Core 1.0, for the JSG Nox,
+       Atlantis and Ori gates
+     - CC: Tweaked, to dial gates from computers
+     - the SGCraft 1.7.10 jar, for the Atlantis and Ori looks (see below)
+2. Put stargatenox-1.3.0.jar in your .minecraft/mods folder.
+   Take out any older stargatenox jar.
+   Leave the .jar as it is: don't unzip it.
+3. Start Minecraft 1.20.1 with Forge.
+
+The blocks are in the "Stargate Nox" creative tab.
+
+The Nox Stargate
+  Nox Stargate    M O M    M = moss block, O = obsidian, I = iron block,
+                  I E I    E = eye of ender, V = vine
+                  V O V
+  Nox DHD         G R G    G = gold ingot, R = block of redstone,
+                  S S S    S = stone bricks
+                    S
+  Carter DHD      = Nox DHD + orange dye + light blue dye
+  Curved DHD      = Nox DHD + 3 smooth stone slabs + gold ingot
+  Iris            = 8 iron ingots around a diamond
+  Nox Gate Dais     N      N = Nox Stargate, C = Carter DHD,
+                  R C R    R = red nether bricks, P = polished deepslate
+                  P P P
+
+Place the Nox Stargate and the whole gate goes up at once: it needs 7 x 7
+blocks of space. To give the gate a name, rename it in an anvil before you
+place it; otherwise it is called Gate 1, Gate 2 and so on.
+Place a Nox, Carter or curved DHD within 24 blocks of the gate. Right-click
+the DHD or the gate to open the dialing screen, then pick the gate you want to
+dial. The same screen closes the wormhole and opens or closes the iris.
+To fit an iris, right-click the gate with an Iris.
+
+The Nox Gate Dais builds a Nox Stargate on a stone dais, with a red ramp and a
+DHD in front: right-click the ground with it. Rename the dais in an anvil to
+name its gate. It clears the space it needs (about 17 x 19 blocks), so use it
+somewhere open.
+
+The gate row (new in 1.3.0)
+Five more Stargates, each with its own DHD. They dial each other, the Nox
+Stargate and any other gate of this mod, and they work like the Nox Stargate
+(7 x 7 blocks, iris, names, CC: Tweaked).
+  Milky Way Stargate   the gate from the show: grey ring that turns, orange
+                       chevrons. Its DHD is the Nox DHD.
+  Movie Stargate       the gate from the film: darker, warmer stone and amber
+                       chevrons. Movie DHD: bronze with a red dome.
+  Pegasus Stargate     pale blue ring that stays still while a light runs
+                       round its glyphs to each chevron. Pegasus DHD: steel
+                       blue with a blue dome.
+  Ori Stargate         black segmented ring with pale blue-white lights.
+                       Ori DHD: black with gold glyphs and a white dome.
+  Universe Stargate    dark ring that turns as a whole while it dials, with
+                       nine white lights. Universe DHD: speckled dark granite
+                       with a green dome.
+With JSG installed, the Milky Way, Movie, Pegasus and Universe gates use JSG's
+own models and textures for those gates, read from your JSG at run time. The
+Ori gate, and all five without JSG, use the mod's own ring.
+
+  Gates             X O X    X = polished deepslate (Milky Way),
+                    I E I        smooth sandstone (Movie),
+                    X O X        prismarine bricks (Pegasus),
+                                 crying obsidian (Ori),
+                                 black concrete (Universe)
+                             O = obsidian, I = iron block, E = eye of ender
+  Movie DHD         = Nox DHD + copper ingot + red dye
+  Pegasus DHD       = Nox DHD + prismarine crystals + blue dye
+  Ori DHD           = Nox DHD + gold ingot + glowstone dust
+  Universe DHD      = Nox DHD + black dye + lime dye
+  Gate Row          = the five gates + Nox DHD + 3 stone bricks
+
+The Gate Row builds all five gates side by side, 10 blocks apart, on a
+stone-brick plaza, each with a lit lane and its own DHD in front: right-click
+the ground with it, facing where you want the row. Rename it in an anvil to
+put that name in front of each gate's name. It clears the space it needs
+(about 51 x 19 blocks), so use it somewhere open. Gates that have no room are
+left out, and the Gate Row tells you which.
+
+Gate ramps and platforms
+All twelve are made the same way, from stairs (or slabs) and blocks:
+        S      S = the stairs or slabs, B = the blocks
+      S B
+    S B B
+  Stone Gate Ramp             stone brick stairs + stone bricks
+  Sandstone Gate Ramp         sandstone stairs + sandstone
+  Smooth Sandstone Gate Ramp  smooth sandstone stairs + smooth sandstone
+  Nether Brick Gate Ramp      nether brick stairs + nether bricks
+  Magma Gate Ramp             polished blackstone brick stairs + magma blocks
+  Temple Gate Platform        polished andesite stairs + polished andesite
+  Round Gate Platform         stone brick stairs + smooth stone
+  Small Gate Step             smooth stone slabs + smooth stone
+  SGC Gate Ramp               deepslate tile slabs + iron bars
+  Destiny Gate Ramp           polished blackstone stairs + black concrete
+  Mossy Gate Ramp             mossy stone brick stairs + mossy stone bricks
+  Atlantis Gate Ramp          prismarine brick stairs + prismarine bricks
+Right-click the ground to build one in front of you. Hold a Stargate in your
+other hand (any Stargate of this mod, or a JSG gate base) to get that gate on
+top.
+Sneak to build only the ramp. In creative you get a gate on top without
+holding one, and a DHD as well. Each one clears the space it needs.
+
+With Just Stargate Mod 6 and JSG: Core
+  JSG Nox Stargate Base       = JSG Milky Way Stargate Base + vine + moss block
+  JSG Nox Stargate Ring       = JSG Milky Way Stargate Ring + vine
+  JSG Nox Stargate Chevron    = JSG Milky Way Stargate Chevron + vine
+  JSG Atlantis Stargate Base  = JSG Milky Way Stargate Base + prismarine
+                                crystals + prismarine shard
+  JSG Atlantis Stargate Ring  = JSG Milky Way Stargate Ring + prismarine shard
+  JSG Atlantis Stargate Chevron = JSG Milky Way Stargate Chevron + prismarine
+                                shard
+  JSG Ori Stargate Base       = JSG Milky Way Stargate Base + block of quartz
+                                + glowstone dust
+  JSG Ori Stargate Ring       = JSG Milky Way Stargate Ring + nether quartz
+  JSG Ori Stargate Chevron    = JSG Milky Way Stargate Chevron + nether quartz
+  JSG Nox Gate Dais             N      N = JSG Nox Stargate Base,
+                              R D R    D = JSG Milky Way DHD,
+                              P P P    R = red nether bricks,
+                                       P = polished deepslate
+Build them like a JSG Milky Way gate: place the base first, then the ring and
+chevron blocks where its diagram shows them. They are real JSG gates: they get
+a JSG address, link to JSG's DHD and dial other JSG gates.
+The Atlantis and Ori gates wear the ring looks of SGCraft's Atlantis and Ori
+gates. Stargate Nox reads them from the SGCraft 1.7.10 jar: put that jar in
+the mods folder as it is (its file name must have "sgcraft" in it). Without
+it, those two gates look like JSG's plain Milky Way gate.
+With an older JSG, or without JSG: Core, the JSG gates switch themselves off
+and the rest of Stargate Nox works as normal.
+
+With CC: Tweaked
+Put a computer, or a modem connected to one, next to a Nox Stargate, a block
+of its ring, or a DHD, and run "noxgate" for the dialing screen.
+"help noxgate" lists the other commands and what your own programs can do.
+
+What's new in 1.3.0: the gate row.
+  - Five more Stargates: Milky Way, Movie, Pegasus, Ori and Universe, each
+    with its own DHD (the Milky Way gate uses the Nox DHD).
+  - The Gate Row, which builds all five in a row, each with a DHD in front.
+  - Gate ramps take any of the gates in your other hand.
+
+What's new in 1.2.0: made for JSG 6.
+  - The JSG Nox, Atlantis and Ori gates work with JSG 6 and JSG: Core. (In
+    1.1.0 they switched themselves off with JSG 6.)
+  - The recipes use JSG 6's Milky Way blocks.
+  - The JSG DHDs that the JSG Nox Gate Dais and the gate ramps build come with
+    all their parts in place.
+
+The gate symbols and the round DHD model come from SGCraft by Greg Ewing (MIT
+licence, see LICENSE-SGCraft.txt).

@@ -1,0 +1,25 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "jsg"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "stargatenox:jsg_nox_stargate_chevron"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "jsg:milkyway_stargate_chevron"
+    },
+    {
+      "item": "minecraft:vine"
+    }
+  ],
+  "result": {
+    "item": "stargatenox:jsg_nox_stargate_chevron",
+    "count": 1
+  }
+}

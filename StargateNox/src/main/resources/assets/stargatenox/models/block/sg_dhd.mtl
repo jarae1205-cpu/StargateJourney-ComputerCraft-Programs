@@ -1,0 +1,15 @@
+newmtl top
+Kd 1 1 1
+map_Kd #top
+
+newmtl side
+Kd 1 1 1
+map_Kd #side
+
+newmtl block
+Kd 1 1 1
+map_Kd #block
+
+newmtl button
+Kd 1 1 1
+map_Kd #button

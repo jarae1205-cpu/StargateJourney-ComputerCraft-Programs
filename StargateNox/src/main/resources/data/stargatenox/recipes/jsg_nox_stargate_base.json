@@ -1,0 +1,28 @@
+{
+  "conditions": [
+    {
+      "type": "forge:mod_loaded",
+      "modid": "jsg"
+    },
+    {
+      "type": "forge:item_exists",
+      "item": "stargatenox:jsg_nox_stargate_base"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "jsg:milkyway_stargate_base"
+    },
+    {
+      "item": "minecraft:vine"
+    },
+    {
+      "item": "minecraft:moss_block"
+    }
+  ],
+  "result": {
+    "item": "stargatenox:jsg_nox_stargate_base",
+    "count": 1
+  }
+}

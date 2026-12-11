@@ -139,6 +139,16 @@ An add-on for Just Stargate Mod 1.20.1 (Forge): the gate from *Stargate Infinity
 
 ![Infinity gate](./imgs/JSGInfinityGate.png)
 
+### [Stargate Nox](./StargateNox/)
+A Stargate mod for Minecraft 1.20.1 (Forge): the mossy Nox Stargate, and a gate row of five more gates.
+ - Milky Way, Movie, Pegasus, Ori and Universe Stargates. The Pegasus ring stays still while a light runs round its glyphs, and the Universe gate turns as a whole while it dials
+ - With Just Stargate Mod installed, four of them are drawn with JSG's own models, read from your JSG when the game loads
+ - A DHD for each: Movie (bronze, red dome), Pegasus (blue), Ori (black and gold) and Universe (speckled granite, green dome)
+ - A Gate Row item that builds all five side by side on a stone-brick plaza with a DHD in front of each, like the row of gates in Carter's Addon Pack
+ - Also the Nox, Carter and curved DHDs, an iris, gate ramps, JSG Nox, Atlantis and Ori gates, and CC: Tweaked dialing
+
+![Stargate Nox gate row](./imgs/StargateNoxGateRow.jpg)
+
 ## Stargate mods on Minecraft 1.20.1
 
 Which of the stargate mods run on Minecraft 1.20.1, and what this repository has for each (as of November 2026):

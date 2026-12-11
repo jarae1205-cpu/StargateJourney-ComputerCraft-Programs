@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "stargatenox:jsg_nox_stargate_base",
+      "required": false
+    },
+    {
+      "id": "stargatenox:jsg_atlantis_stargate_base",
+      "required": false
+    },
+    {
+      "id": "stargatenox:jsg_ori_stargate_base",
+      "required": false
+    }
+  ]
+}

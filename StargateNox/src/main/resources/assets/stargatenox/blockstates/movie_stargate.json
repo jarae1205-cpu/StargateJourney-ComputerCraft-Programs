@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stargatenox:block/movie_stargate"
+    },
+    "facing=east": {
+      "model": "stargatenox:block/movie_stargate"
+    },
+    "facing=south": {
+      "model": "stargatenox:block/movie_stargate"
+    },
+    "facing=west": {
+      "model": "stargatenox:block/movie_stargate"
+    }
+  }
+}
