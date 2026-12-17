@@ -18,16 +18,16 @@
       "item": "stargatenox:universe_stargate"
     },
     {
+      "item": "stargatenox:tollan_stargate"
+    },
+    {
+      "item": "stargatenox:infinity_stargate"
+    },
+    {
+      "item": "stargatenox:nox_stargate"
+    },
+    {
       "item": "stargatenox:dhd"
-    },
-    {
-      "item": "minecraft:stone_bricks"
-    },
-    {
-      "item": "minecraft:stone_bricks"
-    },
-    {
-      "item": "minecraft:stone_bricks"
     }
   ],
   "result": {

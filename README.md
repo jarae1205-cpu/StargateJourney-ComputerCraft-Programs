@@ -140,11 +140,12 @@ An add-on for Just Stargate Mod 1.20.1 (Forge): the gate from *Stargate Infinity
 ![Infinity gate](./imgs/JSGInfinityGate.png)
 
 ### [Stargate Nox](./StargateNox/)
-A Stargate mod for Minecraft 1.20.1 (Forge): the mossy Nox Stargate, and a gate row of five more gates.
- - Milky Way, Movie, Pegasus, Ori and Universe Stargates. The Pegasus ring stays still while a light runs round its glyphs, and the Universe gate turns as a whole while it dials
- - With Just Stargate Mod installed, four of them are drawn with JSG's own models, read from your JSG when the game loads
- - A DHD for each: Movie (bronze, red dome), Pegasus (blue), Ori (black and gold) and Universe (speckled granite, green dome)
- - A Gate Row item that builds all five side by side on a stone-brick plaza with a DHD in front of each, like the row of gates in Carter's Addon Pack
+A Stargate mod for Minecraft 1.20.1 (Forge): the mossy Nox Stargate, and a gate row of seven more gates.
+ - Milky Way (SG-1), Movie, Pegasus (Atlantis), Ori, Universe, Tollan and Infinity Stargates. The Pegasus ring stays still while a light runs round its glyphs, the Universe gate turns as a whole while it dials, and the Tollan gate is a slim silver ring whose chevron lights warm up one by one
+ - The Infinity gate is the cartoon gate from the animated series: ink outlines, black glyphs, lime-yellow chevrons and a white whirlpool with ink spirals
+ - With Just Stargate Mod installed, five of them are drawn with JSG's own models (Milky Way, Movie, Pegasus, Universe and Tollan), read from your JSG when the game loads
+ - A DHD for each: Movie (bronze, red dome), Pegasus (blue), Ori (black and gold), Universe (speckled granite, green dome), Tollan (pale silver) and Infinity (cartoon colours, lime dome)
+ - A Gate Row item that builds all eight gates side by side on a stone-brick plaza with a DHD in front of each, like the row of gates in Carter's Addon Pack
  - Also the Nox, Carter and curved DHDs, an iris, gate ramps, JSG Nox, Atlantis and Ori gates, and CC: Tweaked dialing
 
 ![Stargate Nox gate row](./imgs/StargateNoxGateRow.jpg)

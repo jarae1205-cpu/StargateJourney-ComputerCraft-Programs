@@ -323,13 +323,14 @@ public final class DevRig {
         }
 
         double z = 100.5;
+        // far enough back to see all eight gates, 81 blocks from end to end
         server(DevRig::clearSlimes);
-        camera(0.5, 7.0, z - 6.0, 0.0F, 13.0F);
+        camera(0.5, 12.0, z - 20.0, 0.0F, 16.0F);
         wait(160);
         server(DevRig::clearSlimes);
         wait(2);
         shot("row_00_overview");
-        camera(0.5, 1.6, z + 2.0, 0.0F, 4.0F);
+        camera(0.5, 1.6, z - 6.0, 0.0F, 4.0F);
         wait(40);
         shot("row_01_low");
 
@@ -344,7 +345,8 @@ public final class DevRig {
             shot(String.format("row_2%d_%s_dhd", n, GateType.ROW[n].id()));
         }
 
-        int[][] dials = {{0, 1}, {2, 4}, {4, 3}, {1, 2}};
+        // Milky Way to Movie, Tollan to Infinity, Infinity to Tollan, Pegasus to Universe
+        int[][] dials = {{1, 0}, {3, 7}, {7, 3}, {5, 6}};
         for (int[] d : dials) {
             server(DevRig::clearSlimes);
             final int from = d[0];
@@ -362,7 +364,7 @@ public final class DevRig {
             camera(at[to].getX() + 0.5, 2.0, at[to].getZ() - 8.5, 0.0F, 0.0F);
             wait(25);
             shot("row_3" + from + "_" + GateType.ROW[to].id() + "_incoming_open");
-            camera(0.5, 7.0, z - 6.0, 0.0F, 13.0F);
+            camera(0.5, 12.0, z - 20.0, 0.0F, 16.0F);
             wait(25);
             shot("row_3" + from + "_overview_open");
             server(srv -> gate(srv, ROW[from]).closeConnection());

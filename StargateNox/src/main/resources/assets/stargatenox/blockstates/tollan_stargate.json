@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stargatenox:block/tollan_stargate"
+    },
+    "facing=east": {
+      "model": "stargatenox:block/tollan_stargate"
+    },
+    "facing=south": {
+      "model": "stargatenox:block/tollan_stargate"
+    },
+    "facing=west": {
+      "model": "stargatenox:block/tollan_stargate"
+    }
+  }
+}

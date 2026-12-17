@@ -1,4 +1,4 @@
-Stargate Nox 1.3.0
+Stargate Nox 1.4.0
 
 1. Install Forge 47 for Minecraft 1.20.1. Stargate Nox needs nothing else.
    Add these too if you want them (all optional):
@@ -6,7 +6,7 @@ Stargate Nox 1.3.0
        Atlantis and Ori gates
      - CC: Tweaked, to dial gates from computers
      - the SGCraft 1.7.10 jar, for the Atlantis and Ori looks (see below)
-2. Put stargatenox-1.3.0.jar in your .minecraft/mods folder.
+2. Put stargatenox-1.4.0.jar in your .minecraft/mods folder.
    Take out any older stargatenox jar.
    Leave the .jar as it is: don't unzip it.
 3. Start Minecraft 1.20.1 with Forge.
@@ -40,8 +40,8 @@ DHD in front: right-click the ground with it. Rename the dais in an anvil to
 name its gate. It clears the space it needs (about 17 x 19 blocks), so use it
 somewhere open.
 
-The gate row (new in 1.3.0)
-Five more Stargates, each with its own DHD. They dial each other, the Nox
+The gate row
+Seven more Stargates, each with its own DHD. They dial each other, the Nox
 Stargate and any other gate of this mod, and they work like the Nox Stargate
 (7 x 7 blocks, iris, names, CC: Tweaked).
   Milky Way Stargate   the gate from the show: grey ring that turns, orange
@@ -56,28 +56,46 @@ Stargate and any other gate of this mod, and they work like the Nox Stargate
   Universe Stargate    dark ring that turns as a whole while it dials, with
                        nine white lights. Universe DHD: speckled dark granite
                        with a green dome.
-With JSG installed, the Milky Way, Movie, Pegasus and Universe gates use JSG's
-own models and textures for those gates, read from your JSG at run time. The
-Ori gate, and all five without JSG, use the mod's own ring.
+  Tollan Stargate      (new in 1.4.0) the Tollan's own gate: a slim pale
+                       silver ring with no symbols, which does not turn.
+                       While it dials, each chevron's light warms up, then
+                       locks; its wormhole is a little wider. Tollan DHD:
+                       pale silver with a light blue dome.
+  Infinity Stargate    (new in 1.4.0) the gate from the animated series: a
+                       pale cartoon gate with ink outlines, black glyphs on a
+                       ring that turns, dark chevrons that light lime-yellow,
+                       and a white whirlpool with ink spirals. Infinity DHD:
+                       flat cartoon colours with a lime dome.
+With JSG installed, the Milky Way, Movie, Pegasus, Universe and Tollan gates
+use JSG's own models and textures for those gates, read from your JSG at run
+time. The Ori and Infinity gates, and all of them without JSG, use the mod's
+own rings.
 
   Gates             X O X    X = polished deepslate (Milky Way),
                     I E I        smooth sandstone (Movie),
                     X O X        prismarine bricks (Pegasus),
                                  crying obsidian (Ori),
-                                 black concrete (Universe)
+                                 black concrete (Universe),
+                                 smooth quartz block (Tollan),
+                                 calcite (Infinity)
                              O = obsidian, I = iron block, E = eye of ender
   Movie DHD         = Nox DHD + copper ingot + red dye
   Pegasus DHD       = Nox DHD + prismarine crystals + blue dye
   Ori DHD           = Nox DHD + gold ingot + glowstone dust
   Universe DHD      = Nox DHD + black dye + lime dye
-  Gate Row          = the five gates + Nox DHD + 3 stone bricks
+  Tollan DHD        = Nox DHD + nether quartz + light blue dye
+  Infinity DHD      = Nox DHD + lime dye + ink sac
+  Gate Row          = one of each of the eight gates (the seven above and the
+                      Nox Stargate) + Nox DHD
 
-The Gate Row builds all five gates side by side, 10 blocks apart, on a
-stone-brick plaza, each with a lit lane and its own DHD in front: right-click
-the ground with it, facing where you want the row. Rename it in an anvil to
-put that name in front of each gate's name. It clears the space it needs
-(about 51 x 19 blocks), so use it somewhere open. Gates that have no room are
-left out, and the Gate Row tells you which.
+The Gate Row builds all eight gates side by side, 10 blocks apart, on a
+stone-brick plaza, each with a lit lane and its own DHD in front. Left to
+right: Movie, Milky Way, Nox, Tollan, Ori, Pegasus, Universe and Infinity,
+the order the series met them. The Nox gate gets the Carter DHD, as on the
+Nox Gate Dais. Right-click the ground with it, facing where you want the row.
+Rename it in an anvil to put that name in front of each gate's name. It
+clears the space it needs (about 81 x 19 blocks), so use it somewhere open.
+Gates that have no room are left out, and the Gate Row tells you which.
 
 Gate ramps and platforms
 All twelve are made the same way, from stairs (or slabs) and blocks:
@@ -133,6 +151,13 @@ With CC: Tweaked
 Put a computer, or a modem connected to one, next to a Nox Stargate, a block
 of its ring, or a DHD, and run "noxgate" for the dialing screen.
 "help noxgate" lists the other commands and what your own programs can do.
+
+What's new in 1.4.0: the Tollan and Infinity gates.
+  - The Tollan Stargate and Tollan DHD. With JSG installed it is drawn with
+    JSG's own Tollan gate.
+  - The Infinity Stargate and Infinity DHD, from the animated series.
+  - The Gate Row now builds all eight gates, the Nox Stargate included. Its
+    recipe takes one of each gate and a Nox DHD.
 
 What's new in 1.3.0: the gate row.
   - Five more Stargates: Milky Way, Movie, Pegasus, Ori and Universe, each

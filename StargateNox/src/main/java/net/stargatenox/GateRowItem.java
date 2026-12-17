@@ -17,12 +17,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * The Gate Row: five Stargates side by side on a stone-brick plaza, each with a lane in front
- * and its own DHD beside the lane (Milky Way, Movie, Pegasus, Ori, Universe, left to right).
+ * The Gate Row: every Stargate of the mod side by side on a stone-brick plaza, each with a lane
+ * in front and its own DHD beside the lane. Left to right: Movie, Milky Way, Nox, Tollan, Ori,
+ * Pegasus, Universe and Infinity (see GateType.ROW).
  */
 public class GateRowItem extends Item {
     /** Blocks between the centres of two gates. */
@@ -47,10 +49,11 @@ public class GateRowItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("Right-click the ground to build five Stargates in a row:").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("Milky Way, Movie, Pegasus, Ori and Universe,").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Right-click the ground to build " + GateType.ROW.length + " Stargates in a row:").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal(names(0, 4) + ",").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal(names(4, GateType.ROW.length) + ",").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("each with its own DHD in front, on a stone-brick plaza.").withStyle(ChatFormatting.GRAY));
-        int w = 2 * (2 * SPACING + SIDE_MARGIN) + 1;
+        int w = 2 * (gateOffset(GateType.ROW.length - 1) + SIDE_MARGIN) + 1;
         tooltip.add(Component.literal("Clears the space it needs (about " + w + " x " + (FRONT - BACK + 1) + " blocks).").withStyle(ChatFormatting.DARK_GRAY));
     }
 
@@ -74,7 +77,7 @@ public class GateRowItem extends Item {
         if (player != null) {
             String msg;
             if (built.size() == GateType.ROW.length) {
-                msg = "Built the gate row: Milky Way, Movie, Pegasus, Ori and Universe Stargates, each with its DHD.";
+                msg = "Built the gate row: " + names(0, GateType.ROW.length) + " Stargates, each with its DHD.";
             } else if (built.isEmpty()) {
                 msg = "Built the plaza, but something in the way left no room for the Stargates.";
             } else {
@@ -97,17 +100,36 @@ public class GateRowItem extends Item {
         return InteractionResult.CONSUME;
     }
 
-    /** The centre of gate i (0 to 4) across the row, in blocks from the middle gate. */
-    public static int gateOffset(int i) {
-        return (i - GateType.ROW.length / 2) * SPACING;
+    /** The names of gates from to to - 1 of the row, as a list: "Movie, Milky Way and Nox". */
+    private static String names(int from, int to) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = from; i < to; i++) {
+            if (i > from) {
+                sb.append(i == to - 1 && to == GateType.ROW.length ? " and " : ", ");
+            }
+            sb.append(GateType.ROW[i].displayName());
+        }
+        return sb.toString();
     }
 
-    /** Where build() puts gate i (0 to 4). */
+    /** The centre of gate i across the row, in blocks from the middle of the row. */
+    public static int gateOffset(int i) {
+        // with an even number of gates the middle falls between two of them, half a spacing from each
+        return (2 * i - (GateType.ROW.length - 1)) * SPACING / 2;
+    }
+
+    /** The DHD that goes in front of a gate in the row. */
+    private static Block dhdFor(GateType type) {
+        // the Nox gate has the Carter DHD, as on the Nox Gate Dais
+        return type == GateType.NOX ? (Block)ModRegistry.CARTER_DHD.get() : ModRegistry.dhdFor(type);
+    }
+
+    /** Where build() puts gate i. */
     public static BlockPos gatePos(BlockPos origin, Direction ahead, int i) {
         return new NoxDaisItem.Frame(origin.relative(ahead, AHEAD), ahead.getClockWise(), ahead.getOpposite()).at(gateOffset(i), 0, 0);
     }
 
-    /** Where build() puts the DHD of gate i (0 to 4). */
+    /** Where build() puts the DHD of gate i. */
     public static BlockPos dhdPos(BlockPos origin, Direction ahead, int i) {
         return new NoxDaisItem.Frame(origin.relative(ahead, AHEAD), ahead.getClockWise(), ahead.getOpposite()).at(gateOffset(i) + DHD_SIDE, DHD_F, 0);
     }
@@ -127,7 +149,8 @@ public class GateRowItem extends Item {
         for (int s = -reach; s <= reach; s++) {
             for (int f = BACK; f <= FRONT; f++) {
                 // nearest gate's centre, and how far across from it this column is
-                int nearest = Math.round((float)s / SPACING) * SPACING;
+                int first = gateOffset(0);
+                int nearest = first + Math.round((float)(s - first) / SPACING) * SPACING;
                 int across = s - nearest;
                 boolean inRow = Math.abs(nearest) <= gateOffset(GateType.ROW.length - 1);
                 BlockState st = floor;
@@ -163,7 +186,7 @@ public class GateRowItem extends Item {
 
             BlockPos dhd = fr.at(gs + DHD_SIDE, DHD_F, 0);
             if (level.getBlockState(dhd).canBeReplaced()) {
-                level.setBlock(dhd, ModRegistry.dhdFor(type).defaultBlockState().setValue(DhdBlock.FACING, facing), 3);
+                level.setBlock(dhd, dhdFor(type).defaultBlockState().setValue(DhdBlock.FACING, facing), 3);
             }
         }
 

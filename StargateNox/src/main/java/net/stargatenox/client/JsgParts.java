@@ -525,6 +525,27 @@ public final class JsgParts {
             body, body, body, chev, on, off, null, null);
     }
 
+    /** JSG's Tollan gate: a slim ring without symbols, with nine slim chevrons and their light plates. */
+    @Nullable
+    private static Model tollan(Reader r) throws IOException {
+        String m = "models/tesr/tollan/";
+        Mesh gate = r.obj(m + "gate.obj");
+        Mesh chevron = r.obj(m + "chevron.obj");
+        Mesh lamp = r.obj(m + "chevron_light.obj");
+        if (gate == null || chevron == null || lamp == null) {
+            return null;
+        }
+        // JSG draws the unlit plates from the gate's texture and the lit ones from chevron_on
+        String t = "textures/tesr/tollan/";
+        ResourceLocation body = r.tex("tollan_gate", t + "gate", 1.1F, false);
+        ResourceLocation on = r.tex("tollan_chevron_on", t + "chevron_on", 1.0F, false);
+        if (body == null || on == null) {
+            return null;
+        }
+        return new Model(Kind.TOLLAN, JSG_SCALE, gate, null, null, null, null, chevron, null, lamp, List.of(),
+            body, body, body, body, on, body, null, null);
+    }
+
     private static final class Loader extends SimplePreparableReloadListener<Loaded> {
         @Nullable
         @Override
@@ -547,6 +568,7 @@ public final class JsgParts {
                         case MOVIE -> movie(r);
                         case PEGASUS -> pegasus(r);
                         case UNIVERSE -> universe(r);
+                        case TOLLAN -> tollan(r);
                         default -> null;
                     };
                     if (model != null) {
@@ -609,7 +631,8 @@ public final class JsgParts {
         CLASSIC,
         MOVIE,
         PEGASUS,
-        UNIVERSE
+        UNIVERSE,
+        TOLLAN
     }
 
     /** One gate family from JSG, with the textures this mod registered for it. */
