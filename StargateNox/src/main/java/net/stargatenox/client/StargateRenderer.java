@@ -84,6 +84,33 @@ public class StargateRenderer implements BlockEntityRenderer<StargateBlockEntity
         new int[]{255, 255, 255}, new int[]{96, 98, 104}, new int[]{226, 236, 255},
         false, 36, 9
     );
+    /**
+     * The cartoon gate from Stargate Infinity: pale blue-grey, flat colours, black glyphs, dark
+     * chevrons that light lime-yellow. Ink outlines are drawn over it by drawInk.
+     */
+    private static final StargateRenderer.JsgLook LOOK_INFINITY = new StargateRenderer.JsgLook(
+        WHITE, WHITE,
+        new int[]{222, 230, 242}, new int[]{198, 208, 226}, new int[]{214, 222, 238},
+        new int[]{52, 58, 70}, new int[]{236, 240, 246},
+        new int[]{214, 242, 60}, new int[]{40, 44, 54}, new int[]{247, 255, 176},
+        false, 39, 0
+    );
+    static final ResourceLocation GLYPH_INK = StargateNox.id("textures/entity/gate_glyphs_ink.png");
+    private static final int[] INK = new int[]{20, 22, 30};
+    /** The Tollan gate drawn by this mod: slim pale silver ring, pale blue lights. */
+    private static final int[] TOLLAN_METAL = new int[]{208, 214, 224};
+    private static final int[] TOLLAN_FACE = new int[]{178, 186, 198};
+    private static final int[] TOLLAN_CHEVRON = new int[]{196, 202, 212};
+    private static final int[] TOLLAN_ON = new int[]{143, 214, 255};
+    private static final int[] TOLLAN_OFF = new int[]{92, 104, 120};
+    private static final int[] TOLLAN_GLOW = new int[]{200, 240, 255};
+    /** The Tollan ring's radii, from JSG's Tollan gate (4.19, 4.29, 4.71, 4.97, 5.05) at this mod's size. */
+    private static final double TR_IN = 2.876;
+    private static final double TR_LIP = 2.944;
+    private static final double TR_FACE = 3.232;
+    private static final double TR_RIM = 3.41;
+    private static final double TR_OUT = 3.466;
+    private static final double TOLLAN_DEPTH = 0.15;
     private static final float R_TEETH = 3.34F;
     private static final int TEETH = 78;
     private static final ResourceLocation VINE = new ResourceLocation("minecraft", "textures/block/vine.png");
@@ -110,6 +137,10 @@ public class StargateRenderer implements BlockEntityRenderer<StargateBlockEntity
     private static final StargateRenderer.Pal PEGASUS_BLUE = new StargateRenderer.Pal(new int[]{170, 224, 255}, new int[]{36, 120, 210});
     private static final StargateRenderer.Pal ORI_WHITE = new StargateRenderer.Pal(new int[]{236, 240, 255}, new int[]{140, 156, 214});
     private static final StargateRenderer.Pal UNIVERSE_BLUE = new StargateRenderer.Pal(new int[]{176, 200, 240}, new int[]{60, 82, 150});
+    private static final StargateRenderer.Pal TOLLAN_BLUE = new StargateRenderer.Pal(new int[]{196, 228, 255}, new int[]{52, 120, 214});
+    /** Stargate Infinity's whirlpool: white in the middle, pale blue at the rim, with ink spirals. */
+    private static final StargateRenderer.Pal INFINITY_WHITE = new StargateRenderer.Pal(new int[]{246, 249, 253}, new int[]{170, 202, 236});
+    private static final int[] INFINITY_SPIRAL = new int[]{34, 46, 84};
     static final ResourceLocation IRIS_TEX = StargateNox.id("textures/entity/iris.png");
     private static final int BLADES = 20;
 
@@ -148,9 +179,12 @@ public class StargateRenderer implements BlockEntityRenderer<StargateBlockEntity
             if (type.wholeGateTurns()) {
                 turn = wholeGateTurn(be, e);
                 ringAngle = 0.0;
-            } else if (type.lightRunsRound()) {
+            } else if (type.lightRunsRound() || type.stillRing()) {
                 ringAngle = 0.0;
             }
+
+            // the Tollan gate has no symbols: the chevron being encoded warms up instead
+            double[] warm = type.stillRing() ? warming(be, e) : null;
 
             JsgParts.Model jsg = JsgParts.get(type);
             ps.pushPose();
@@ -159,9 +193,14 @@ public class StargateRenderer implements BlockEntityRenderer<StargateBlockEntity
             }
 
             if (jsg != null) {
-                drawJsgModelGate(ps, buf, light, ringAngle, cs, jsg, slots, litSymbols(be, e, jsg.symbols().size()));
+                drawJsgModelGate(ps, buf, light, ringAngle, cs, jsg, slots, litSymbols(be, e, jsg.symbols().size()), warm);
+            } else if (type == GateType.TOLLAN) {
+                drawTollanGate(ps.last(), buf, light, cs, warm);
             } else {
                 drawJsgGate(ps.last(), buf, light, ringAngle, cs, look(type), slots);
+                if (type == GateType.INFINITY) {
+                    drawInk(ps.last(), buf.getBuffer(RenderType.entityCutoutNoCull(WHITE)), light, ringAngle);
+                }
             }
 
             if (type == GateType.NOX) {
@@ -174,6 +213,11 @@ public class StargateRenderer implements BlockEntityRenderer<StargateBlockEntity
 
             ps.popPose();
             double iris = be.irisAmount(now);
+            float hs = type.horizonScale();
+            if (hs != 1.0F) {
+                ps.scale(hs, hs, 1.0F);
+            }
+
             drawHorizon(be, e, now / 20.0, iris, ps.last(), buf);
             drawIris(be, iris, now / 20.0, ps.last(), buf, light);
             ps.popPose();
@@ -392,6 +436,7 @@ public class StargateRenderer implements BlockEntityRenderer<StargateBlockEntity
             case PEGASUS -> LOOK_PEGASUS;
             case ORI -> LOOK_ORI;
             case UNIVERSE -> LOOK_UNIVERSE;
+            case INFINITY -> LOOK_INFINITY;
             default -> JSG_NOX;
         };
     }
@@ -422,7 +467,8 @@ public class StargateRenderer implements BlockEntityRenderer<StargateBlockEntity
             drawBuiltInHousing(p, body, theta(k), light, look.housing());
         }
 
-        VertexConsumer glyphs = buf.getBuffer(RenderType.entityCutoutNoCull(GLYPH_TEX));
+        ResourceLocation glyphTex = look == LOOK_INFINITY ? GLYPH_INK : GLYPH_TEX;
+        VertexConsumer glyphs = buf.getBuffer(RenderType.entityCutoutNoCull(glyphTex));
         drawGlyphTrack(p, glyphs, ringAngle, light, look.glyphTint(), look.glyphs(), null);
         drawGlyphTrackBack(p, glyphs, ringAngle, light, look.glyphTint(), look.glyphs());
         if (slots != null) {
@@ -709,13 +755,20 @@ public class StargateRenderer implements BlockEntityRenderer<StargateBlockEntity
         StargateRenderer.ChevronState cs,
         JsgParts.Model m,
         @Nullable boolean[] slots,
-        @Nullable boolean[] symbols
+        @Nullable boolean[] symbols,
+        @Nullable double[] warm
     ) {
         ps.pushPose();
         ps.scale(m.scale(), m.scale(), m.scale());
         mesh(buf.getBuffer(RenderType.entityCutoutNoCull(m.gateTex())), ps.last(), m.gate(), light, 0, 255);
         if (m.kind() == JsgParts.Kind.UNIVERSE) {
             drawUniverseParts(ps, buf, light, cs, m, symbols);
+            ps.popPose();
+            return;
+        }
+
+        if (m.kind() == JsgParts.Kind.TOLLAN) {
+            drawTollanParts(ps, buf, light, cs, m, warm);
             ps.popPose();
             return;
         }
@@ -868,6 +921,263 @@ public class StargateRenderer implements BlockEntityRenderer<StargateBlockEntity
 
             for (int n = 0; n < 4; n++) {
                 vert(vc, p, q[n][0], q[n][1], z, uv[n][0], uv[n][1], tint[0], tint[1], tint[2], 255, light, 0.0F, 0.0F, 1.0F);
+            }
+        }
+    }
+
+    /**
+     * Which chevron the Tollan gate is encoding, and how far: {k, 0 to 1}, or null. Its light
+     * warms up over the time the other gates spend turning to the symbol, and it locks at full.
+     */
+    @Nullable
+    private static double[] warming(StargateBlockEntity be, double e) {
+        if (be.state != StargateBlockEntity.State.DIALING || e < 0.0) {
+            return null;
+        }
+
+        int k = (int)Math.floor(e / 36.0);
+        double ph = e - (double)(k * 36);
+        if (k >= 7 || ph >= 31.0) {
+            return null;
+        }
+
+        return new double[]{k, ph / 31.0};
+    }
+
+    /** JSG's Tollan gate: a slim ring with nine slim chevrons, each with a small light plate. */
+    private static void drawTollanParts(PoseStack ps, MultiBufferSource buf, int light, StargateRenderer.ChevronState cs, JsgParts.Model m, @Nullable double[] warm) {
+        VertexConsumer frame = buf.getBuffer(RenderType.entityCutoutNoCull(m.frameTex()));
+
+        for (int k = 0; k < GateGeometry.CHEVRON_DEG.length; k++) {
+            ps.pushPose();
+            ps.mulPose(Axis.ZP.rotationDegrees((float)(-GateGeometry.CHEVRON_DEG[k])));
+            mesh(frame, ps.last(), m.chevronMoving(), light, 0, 255);
+            ps.popPose();
+        }
+
+        if (m.chevronLight() == null) {
+            return;
+        }
+
+        for (int pass = 0; pass < 2; pass++) {
+            boolean lit = pass == 1;
+            VertexConsumer vc = buf.getBuffer(RenderType.entityCutoutNoCull(lit ? m.lightOnTex() : m.lightOffTex()));
+
+            for (int k = 0; k < GateGeometry.CHEVRON_DEG.length; k++) {
+                if (cs.on[k] == lit) {
+                    ps.pushPose();
+                    ps.mulPose(Axis.ZP.rotationDegrees((float)(-GateGeometry.CHEVRON_DEG[k])));
+                    ps.translate(0.0F, 0.0F, 0.002F);
+                    mesh(vc, ps.last(), m.chevronLight(), lit ? 15728880 : light, 0, 255);
+                    ps.popPose();
+                }
+            }
+        }
+
+        boolean warming = warm != null && warm[1] > 0.02;
+        if (cs.any() || warming) {
+            VertexConsumer glow = buf.getBuffer(RenderType.eyes(m.lightOnTex()));
+
+            for (int k = 0; k < GateGeometry.CHEVRON_DEG.length; k++) {
+                int g = cs.on[k] ? 255 : (warming && k == (int)warm[0] ? (int)Math.round(255.0 * warm[1]) : 0);
+                if (g > 0) {
+                    ps.pushPose();
+                    ps.mulPose(Axis.ZP.rotationDegrees((float)(-GateGeometry.CHEVRON_DEG[k])));
+                    ps.translate(0.0F, 0.0F, 0.004F);
+                    meshTinted(glow, ps.last(), m.chevronLight(), 15728880, g, g, g);
+                    ps.popPose();
+                }
+            }
+        }
+    }
+
+    /** The Tollan gate without JSG: the same slim ring, drawn in pale silver. */
+    private static void drawTollanGate(Pose p, MultiBufferSource buf, int light, StargateRenderer.ChevronState cs, @Nullable double[] warm) {
+        VertexConsumer vc = buf.getBuffer(RenderType.entityCutoutNoCull(WHITE));
+        double hd = TOLLAN_DEPTH;
+        // the face steps in and out: a raised inner lip, a recessed band, a raised outer band and a bevelled rim
+        double[][] face = {{TR_IN, TR_LIP, hd}, {TR_LIP, TR_FACE, hd - 0.035}, {TR_FACE, TR_RIM, hd}, {TR_RIM, TR_OUT, hd - 0.025}};
+        int n = 117;
+
+        for (int s = 0; s < n; s++) {
+            double a0 = (Math.PI * 2) * (double)s / (double)n;
+            double a1 = (Math.PI * 2) * (double)(s + 1) / (double)n;
+
+            for (int i = 0; i < face.length; i++) {
+                double[] f = face[i];
+                int[] c = i == 1 ? TOLLAN_FACE : TOLLAN_METAL;
+                flat(vc, p, f[1], f[0], a0, a1, f[2], 0.5F, 0.5F, 0.5F, 0.5F, c, light, 1.0F);
+                flat(vc, p, f[1], f[0], a0, a1, -f[2], 0.5F, 0.5F, 0.5F, 0.5F, sh(c, 190), light, -1.0F);
+                if (i > 0) {
+                    // the step between this band and the one inside it, front and back
+                    double zIn = face[i - 1][2];
+                    double lo = Math.min(zIn, f[2]);
+                    double hi = Math.max(zIn, f[2]);
+                    int dir = zIn > f[2] ? 1 : -1;
+                    wall(vc, p, f[0], a0, a1, lo, hi, 0.5F, 0.5F, 0.5F, 0.5F, sh(TOLLAN_METAL, 150), light, dir);
+                    wall(vc, p, f[0], a0, a1, -hi, -lo, 0.5F, 0.5F, 0.5F, 0.5F, sh(TOLLAN_METAL, 130), light, dir);
+                }
+            }
+
+            wall(vc, p, TR_OUT, a0, a1, -(hd - 0.025), hd - 0.025, 0.5F, 0.5F, 0.5F, 0.5F, sh(TOLLAN_METAL, 205), light, 1);
+            wall(vc, p, TR_IN, a0, a1, -hd, hd, 0.5F, 0.5F, 0.5F, 0.5F, sh(TOLLAN_METAL, 170), light, -1);
+        }
+
+        for (int k = 0; k < GateGeometry.CHEVRON_DEG.length; k++) {
+            double th = theta(k);
+            // a slim bar across the ring, standing a little proud of it
+            prism(vc, p, new double[][]{pt(th, TR_OUT + 0.04, -0.118), pt(th, TR_OUT + 0.04, 0.118), pt(th, 2.90, 0.105), pt(th, 2.90, -0.105)},
+                hd + 0.05, -hd - 0.05, TOLLAN_CHEVRON, light);
+            boolean warmHere = warm != null && k == (int)warm[0];
+            int[] c = cs.on[k] ? TOLLAN_ON : (warmHere ? lerp(TOLLAN_OFF, TOLLAN_ON, warm[1]) : TOLLAN_OFF);
+            int l = cs.on[k] || warmHere && warm[1] > 0.5 ? 15728880 : light;
+            double[][] plate = {pt(th, 3.232, -0.069), pt(th, 3.232, 0.069), pt(th, 2.944, 0.069), pt(th, 2.944, -0.069)};
+            quad(vc, p, plate, hd + 0.052, c, l, 1);
+            quad(vc, p, plate, -hd - 0.052, c, l, -1);
+        }
+
+        boolean warming = warm != null && warm[1] > 0.02;
+        if (cs.any() || warming) {
+            VertexConsumer glow = buf.getBuffer(RenderType.eyes(WHITE));
+
+            for (int k = 0; k < GateGeometry.CHEVRON_DEG.length; k++) {
+                double g = cs.on[k] ? 1.0 : (warming && k == (int)warm[0] ? warm[1] : 0.0);
+                if (g > 0.0) {
+                    double th = theta(k);
+                    int[] gc = new int[]{(int)(TOLLAN_GLOW[0] * g), (int)(TOLLAN_GLOW[1] * g), (int)(TOLLAN_GLOW[2] * g)};
+                    double[][] halo = {pt(th, 3.30, -0.12), pt(th, 3.30, 0.12), pt(th, 2.88, 0.12), pt(th, 2.88, -0.12)};
+                    quad(glow, p, halo, hd + 0.07, gc, 15728880, 1);
+                    quad(glow, p, halo, -hd - 0.07, gc, 15728880, -1);
+                }
+            }
+        }
+    }
+
+    /** A flat four-cornered face at depth z, facing the front (dir 1) or the back (dir -1). */
+    private static void quad(VertexConsumer vc, Pose p, double[][] q, double z, int[] c, int light, int dir) {
+        for (int n = 0; n < 4; n++) {
+            int i = dir > 0 ? n : 3 - n;
+            vert(vc, p, q[i][0], q[i][1], z, 0.5F, 0.5F, c[0], c[1], c[2], 255, light, 0.0F, 0.0F, (float)dir);
+        }
+    }
+
+    /** A block with the four corners q (clockwise from the front), from z zf back to zb. */
+    private static void prism(VertexConsumer vc, Pose p, double[][] q, double zf, double zb, int[] c, int light) {
+        quad(vc, p, q, zf, c, light, 1);
+        quad(vc, p, q, zb, sh(c, 190), light, -1);
+        int[] side = sh(c, 220);
+
+        for (int i = 0; i < 4; i++) {
+            double[] a = q[i];
+            double[] b = q[(i + 1) % 4];
+            double nx = b[1] - a[1];
+            double ny = -(b[0] - a[0]);
+            double len = Math.hypot(nx, ny);
+            float fx = (float)(nx / len);
+            float fy = (float)(ny / len);
+            vert(vc, p, a[0], a[1], zf, 0.5F, 0.5F, side[0], side[1], side[2], 255, light, fx, fy, 0.0F);
+            vert(vc, p, b[0], b[1], zf, 0.5F, 0.5F, side[0], side[1], side[2], 255, light, fx, fy, 0.0F);
+            vert(vc, p, b[0], b[1], zb, 0.5F, 0.5F, side[0], side[1], side[2], 255, light, fx, fy, 0.0F);
+            vert(vc, p, a[0], a[1], zb, 0.5F, 0.5F, side[0], side[1], side[2], 255, light, fx, fy, 0.0F);
+        }
+    }
+
+    private static int[] lerp(int[] a, int[] b, double t) {
+        return new int[]{mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)};
+    }
+
+    /**
+     * Stargate Infinity's ink: black outlines along the ring's edges, front and back, between the
+     * glyphs of the turning track, and round each chevron.
+     */
+    private static void drawInk(Pose p, VertexConsumer vc, int light, double ringAngle) {
+        double w = 0.028;
+        // {radius, front z, back z}: the edges of the outer band, the glyph track and the inner lip
+        double[][] circles = {{3.34, 0.3035, -0.3075}, {3.05, 0.3035, -0.3075}, {2.72, 0.2735, -0.3075}, {2.62 + w / 2.0, 0.2735, -0.3035}};
+        int n = 117;
+
+        for (double[] c : circles) {
+            for (int s = 0; s < n; s++) {
+                double a0 = (Math.PI * 2) * (double)s / (double)n;
+                double a1 = (Math.PI * 2) * (double)(s + 1) / (double)n;
+                flat(vc, p, c[0] + w / 2.0, c[0] - w / 2.0, a0, a1, c[1], 0.5F, 0.5F, 0.5F, 0.5F, INK, light, 1.0F);
+                flat(vc, p, c[0] + w / 2.0, c[0] - w / 2.0, a0, a1, c[2], 0.5F, 0.5F, 0.5F, 0.5F, INK, light, -1.0F);
+            }
+        }
+
+        // the outer edge, on the smooth rim
+        for (int s = 0; s < n; s++) {
+            double a0 = (Math.PI * 2) * (double)s / (double)n;
+            double a1 = (Math.PI * 2) * (double)(s + 1) / (double)n;
+            flat(vc, p, 3.5, 3.5 - w, a0, a1, 0.2885, 0.5F, 0.5F, 0.5F, 0.5F, INK, light, 1.0F);
+            flat(vc, p, 3.5, 3.5 - w, a0, a1, -0.2885, 0.5F, 0.5F, 0.5F, 0.5F, INK, light, -1.0F);
+        }
+
+        // lines between the glyphs, which turn with the track
+        double cell = (Math.PI * 2) / 39.0;
+        double half = 0.012;
+
+        for (int i = 0; i < 39; i++) {
+            double a = (Math.PI / 2) - ((double)i + 0.5) * cell + ringAngle;
+            double[][] q = {pt(a, 3.05, -half), pt(a, 3.05, half), pt(a, 2.72, half), pt(a, 2.72, -half)};
+            quad(vc, p, q, 0.2425, INK, light, 1);
+            quad(vc, p, q, -0.3065, INK, light, -1);
+        }
+
+        // round each chevron's housing
+        for (int k = 0; k < GateGeometry.CHEVRON_DEG.length; k++) {
+            double th = theta(k);
+            double[][] q = {pt(th, 3.56, -0.4), pt(th, 3.56, 0.4), pt(th, 2.99, 0.25), pt(th, 2.99, -0.25)};
+
+            for (int i = 0; i < 4; i++) {
+                double[] a = q[i];
+                double[] b = q[(i + 1) % 4];
+                double dx = b[0] - a[0];
+                double dy = b[1] - a[1];
+                double len = Math.hypot(dx, dy);
+                // the line runs along the edge, on its inside
+                double ix = -dy / len * w;
+                double iy = dx / len * w;
+                double[][] line = {{a[0], a[1]}, {b[0], b[1]}, {b[0] + ix, b[1] + iy}, {a[0] + ix, a[1] + iy}};
+                quad(vc, p, line, 0.3525, INK, light, 1);
+                quad(vc, p, line, -0.3525, INK, light, -1);
+            }
+        }
+    }
+
+    /** Stargate Infinity's whirlpool: ink lines spiralling in, turning slowly. */
+    private static void drawSpirals(Pose p, VertexConsumer vc, double rh, double rFull, double seconds, double kawoosh) {
+        int arms = 6;
+        int steps = 28;
+
+        for (int arm = 0; arm < arms; arm++) {
+            double start = (Math.PI * 2) * (double)arm / (double)arms - seconds * 0.8;
+
+            for (int i = 0; i < steps; i++) {
+                double t0 = 0.12 + 0.84 * (double)i / (double)steps;
+                double t1 = 0.12 + 0.84 * (double)(i + 1) / (double)steps;
+                double a0 = start + 3.4 * t0;
+                double a1 = start + 3.4 * t1;
+                double r0 = t0 * rh;
+                double r1 = t1 * rh;
+                // thin near the middle, thicker towards the rim
+                double w0 = 0.012 + 0.03 * t0;
+                double w1 = 0.012 + 0.03 * t1;
+                double[][] q = {
+                    {r0 * Math.cos(a0), r0 * Math.sin(a0)},
+                    {r1 * Math.cos(a1), r1 * Math.sin(a1)},
+                    {(r1 - w1) * Math.cos(a1), (r1 - w1) * Math.sin(a1)},
+                    {(r0 - w0) * Math.cos(a0), (r0 - w0) * Math.sin(a0)}
+                };
+
+                for (int side = -1; side <= 1; side += 2) {
+                    for (int n = 0; n < 4; n++) {
+                        int idx = side > 0 ? n : 3 - n;
+                        double[] c = q[idx];
+                        double zz = surfaceZ(Math.hypot(c[0], c[1]) / rFull, Math.atan2(c[1], c[0]), seconds, kawoosh) + 0.018 * (double)side;
+                        vert(vc, p, c[0], c[1], zz, 0.5F, 0.5F, INFINITY_SPIRAL[0], INFINITY_SPIRAL[1], INFINITY_SPIRAL[2], 255, 15728880, 0.0F, 0.0F, (float)side);
+                    }
+                }
             }
         }
     }
@@ -1056,6 +1366,9 @@ public class StargateRenderer implements BlockEntityRenderer<StargateBlockEntity
             }
 
             drawStreaks(p, buf.getBuffer(RenderType.entityCutoutNoCull(WHITE)), rh, rFull, seconds, kawoosh, white, scale);
+            if (be.type() == GateType.INFINITY && white < 0.6) {
+                drawSpirals(p, buf.getBuffer(RenderType.entityCutoutNoCull(WHITE)), rh, rFull, seconds, kawoosh);
+            }
         }
     }
 
@@ -1124,6 +1437,8 @@ public class StargateRenderer implements BlockEntityRenderer<StargateBlockEntity
             case PEGASUS -> PEGASUS_BLUE;
             case ORI -> ORI_WHITE;
             case UNIVERSE -> UNIVERSE_BLUE;
+            case TOLLAN -> TOLLAN_BLUE;
+            case INFINITY -> INFINITY_WHITE;
             default -> NOX_SILVER;
         };
     }

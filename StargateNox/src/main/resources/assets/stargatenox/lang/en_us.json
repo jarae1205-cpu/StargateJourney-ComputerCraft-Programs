@@ -61,5 +61,9 @@
   "block.stargatenox.pegasus_dhd": "Pegasus DHD",
   "block.stargatenox.ori_dhd": "Ori DHD",
   "block.stargatenox.universe_dhd": "Universe DHD",
-  "item.stargatenox.gate_row": "Gate Row"
+  "item.stargatenox.gate_row": "Gate Row",
+  "block.stargatenox.tollan_stargate": "Tollan Stargate",
+  "block.stargatenox.infinity_stargate": "Infinity Stargate",
+  "block.stargatenox.tollan_dhd": "Tollan DHD",
+  "block.stargatenox.infinity_dhd": "Infinity DHD"
 }

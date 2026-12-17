@@ -38,6 +38,8 @@ public final class ModRegistry {
     public static final RegistryObject<Block> PEGASUS_STARGATE = gate(GateType.PEGASUS.blockId(), GateType.PEGASUS, MapColor.COLOR_LIGHT_BLUE);
     public static final RegistryObject<Block> ORI_STARGATE = gate(GateType.ORI.blockId(), GateType.ORI, MapColor.COLOR_BLACK);
     public static final RegistryObject<Block> UNIVERSE_STARGATE = gate(GateType.UNIVERSE.blockId(), GateType.UNIVERSE, MapColor.DEEPSLATE);
+    public static final RegistryObject<Block> TOLLAN_STARGATE = gate(GateType.TOLLAN.blockId(), GateType.TOLLAN, MapColor.QUARTZ);
+    public static final RegistryObject<Block> INFINITY_STARGATE = gate(GateType.INFINITY.blockId(), GateType.INFINITY, MapColor.COLOR_LIGHT_GRAY);
     public static final RegistryObject<Block> GATE_PART = BLOCKS.register(
         "gate_part",
         () -> new GatePartBlock(Properties.of().mapColor(MapColor.STONE).strength(4.0F, 1200.0F).sound(SoundType.NETHERITE_BLOCK).noOcclusion().noLootTable())
@@ -70,12 +72,16 @@ public final class ModRegistry {
     public static final RegistryObject<Block> PEGASUS_DHD = dhd("pegasus_dhd", MapColor.COLOR_LIGHT_BLUE, 7);
     public static final RegistryObject<Block> ORI_DHD = dhd("ori_dhd", MapColor.COLOR_BLACK, 7);
     public static final RegistryObject<Block> UNIVERSE_DHD = dhd("universe_dhd", MapColor.DEEPSLATE, 5);
+    public static final RegistryObject<Block> TOLLAN_DHD = dhd("tollan_dhd", MapColor.QUARTZ, 7);
+    public static final RegistryObject<Block> INFINITY_DHD = dhd("infinity_dhd", MapColor.COLOR_LIGHT_GRAY, 6);
     public static final RegistryObject<Item> NOX_STARGATE_ITEM = gateItem("nox_stargate", GateType.NOX, NOX_STARGATE);
     public static final RegistryObject<Item> MILKY_WAY_STARGATE_ITEM = gateItem(GateType.MILKY_WAY.blockId(), GateType.MILKY_WAY, MILKY_WAY_STARGATE);
     public static final RegistryObject<Item> MOVIE_STARGATE_ITEM = gateItem(GateType.MOVIE.blockId(), GateType.MOVIE, MOVIE_STARGATE);
     public static final RegistryObject<Item> PEGASUS_STARGATE_ITEM = gateItem(GateType.PEGASUS.blockId(), GateType.PEGASUS, PEGASUS_STARGATE);
     public static final RegistryObject<Item> ORI_STARGATE_ITEM = gateItem(GateType.ORI.blockId(), GateType.ORI, ORI_STARGATE);
     public static final RegistryObject<Item> UNIVERSE_STARGATE_ITEM = gateItem(GateType.UNIVERSE.blockId(), GateType.UNIVERSE, UNIVERSE_STARGATE);
+    public static final RegistryObject<Item> TOLLAN_STARGATE_ITEM = gateItem(GateType.TOLLAN.blockId(), GateType.TOLLAN, TOLLAN_STARGATE);
+    public static final RegistryObject<Item> INFINITY_STARGATE_ITEM = gateItem(GateType.INFINITY.blockId(), GateType.INFINITY, INFINITY_STARGATE);
     public static final RegistryObject<Item> DHD_ITEM = ITEMS.register(
         "dhd", () -> new BlockItem((Block)DHD.get(), new net.minecraft.world.item.Item.Properties().stacksTo(16).rarity(Rarity.RARE))
     );
@@ -89,6 +95,8 @@ public final class ModRegistry {
     public static final RegistryObject<Item> PEGASUS_DHD_ITEM = dhdItem("pegasus_dhd", PEGASUS_DHD);
     public static final RegistryObject<Item> ORI_DHD_ITEM = dhdItem("ori_dhd", ORI_DHD);
     public static final RegistryObject<Item> UNIVERSE_DHD_ITEM = dhdItem("universe_dhd", UNIVERSE_DHD);
+    public static final RegistryObject<Item> TOLLAN_DHD_ITEM = dhdItem("tollan_dhd", TOLLAN_DHD);
+    public static final RegistryObject<Item> INFINITY_DHD_ITEM = dhdItem("infinity_dhd", INFINITY_DHD);
     public static final RegistryObject<Item> IRIS = ITEMS.register(
         "iris",
         () -> new TooltipItem(
@@ -153,6 +161,8 @@ public final class ModRegistry {
             case PEGASUS -> (Block)PEGASUS_DHD.get();
             case ORI -> (Block)ORI_DHD.get();
             case UNIVERSE -> (Block)UNIVERSE_DHD.get();
+            case TOLLAN -> (Block)TOLLAN_DHD.get();
+            case INFINITY -> (Block)INFINITY_DHD.get();
             default -> (Block)DHD.get();
         };
     }
@@ -195,6 +205,8 @@ public final class ModRegistry {
                         out.accept((ItemLike)PEGASUS_DHD_ITEM.get());
                         out.accept((ItemLike)ORI_DHD_ITEM.get());
                         out.accept((ItemLike)UNIVERSE_DHD_ITEM.get());
+                        out.accept((ItemLike)TOLLAN_DHD_ITEM.get());
+                        out.accept((ItemLike)INFINITY_DHD_ITEM.get());
                         out.accept((ItemLike)IRIS.get());
                         out.accept((ItemLike)NOX_GATE_DAIS.get());
                         out.accept((ItemLike)GATE_ROW.get());
