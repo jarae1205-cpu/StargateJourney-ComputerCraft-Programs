@@ -52,7 +52,7 @@ tasks.named('processResources', ProcessResources) {
     filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
         expand replaceProperties
     }
-    // the Origins, Continuum, Ark of Truth and Infinity gate variants travel inside the mod
+    // the gate variants of StargateJourneyVariants (Origins, Continuum, Ark of Truth, Infinity, Nox) travel inside the mod
     from('../StargateJourneyVariants/pack') {
         include 'assets/**', 'data/**'
     }

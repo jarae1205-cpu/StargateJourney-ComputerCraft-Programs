@@ -103,10 +103,57 @@ VARIANTS = {
         "symbols": (20, 22, 28),
         "recipe": ("minecraft:lime_dye", "minecraft:book"),
     },
+    # Stargate SG-1, "The Nox": the gate in the forest of the Nox homeworld, weathered grey-green
+    # stone with moss grown into its grooves and over its faces, orange chevrons, a blue horizon
+    # with a touch of forest green
+    "nox": {
+        "name": "Nox",
+        "stone": [0x171B15, 0x3A4236, 0x5F6858, 0x8A927E],
+        "specks": None,
+        "moss": {
+            "colors": [0x10200A, 0x274516, 0x426B24, 0x6F963A],
+            "scale": 5,           # size of the moss patches, in pixels of the 64x64 sheet
+            "patch": 0.60,        # noise above this is moss on the faces of the stone
+            "crevice": 0.42,      # and above this in the dark grooves
+            "groove": 0.34,       # stone darker than this (0..1) counts as a groove
+            "lichen": 0.035,      # pale lichen specks on the bare stone
+        },
+        "light_off": [0x33200F, 0x5E3A1C],
+        "light_on": [0x7A1E00, 0xFF6A1A, 0xFFDCA6],
+        "horizon": [0x04163A, 0x1650B8, 0x5AA8DC, 0xE6F6F2],
+        "vortex": [0x08214A, 0x4A9ED8, 0xEEF9F4],
+        "symbols": (40, 52, 34),
+        "recipe": ("minecraft:moss_block", "sgjourney:naquadah"),
+    },
 }
 
 # variant name -> the Gate Room / Personal Dialer look it switches on
-GATE_ROOM_LOOK = {"origins": "Origins", "continuum": "Continuum", "ark_of_truth": "Ark of Truth", "infinity": "Infinity"}
+GATE_ROOM_LOOK = {"origins": "Origins", "continuum": "Continuum", "ark_of_truth": "Ark of Truth", "infinity": "Infinity",
+                  "nox": "Nox"}
+
+
+def value_noise(w, h, scale, rnd):
+    """Smooth noise in 0..1 over a w x h sheet: two octaves of bilinear value noise."""
+    def octave(step):
+        gw, gh = int(w / step) + 2, int(h / step) + 2
+        grid = [[rnd.random() for _ in range(gw)] for _ in range(gh)]
+        out = [[0.0] * w for _ in range(h)]
+        for y in range(h):
+            for x in range(w):
+                fx, fy = x / step, y / step
+                ix, iy = int(fx), int(fy)
+                tx, ty = fx - ix, fy - iy
+                tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+                top = grid[iy][ix] + (grid[iy][ix + 1] - grid[iy][ix]) * tx
+                bottom = grid[iy + 1][ix] + (grid[iy + 1][ix + 1] - grid[iy + 1][ix]) * tx
+                out[y][x] = top + (bottom - top) * ty
+        return out
+    coarse, fine = octave(scale), octave(scale / 2.5)
+    return [[coarse[y][x] * 0.72 + fine[y][x] * 0.28 for x in range(w)] for y in range(h)]
+
+
+def blend(a, b, f):
+    return tuple(int(a[k] + (b[k] - a[k]) * f + 0.5) for k in range(3))
 
 
 def recolor_gate(src, v, engaged=False, seed=1):
@@ -116,6 +163,11 @@ def recolor_gate(src, v, engaged=False, seed=1):
     lums = [lum(*px[x, y][:3]) for y in range(h) for x in range(w) if px[x, y][3] > 0 and not is_light(*px[x, y][:3])]
     lo, hi = (min(lums), max(lums)) if lums else (0, 1)
     rnd = random.Random(seed)
+    # moss has its own random numbers, so the variants without it come out as before
+    moss = v.get("moss")
+    if moss and not engaged:
+        mrnd = random.Random(seed * 7919 + 17)
+        noise = value_noise(w, h, moss["scale"], mrnd)
     out = Image.new("RGBA", (w, h))
     op = out.load()
     for y in range(h):
@@ -139,6 +191,18 @@ def recolor_gate(src, v, engaged=False, seed=1):
                         c = tuple(int(k * 0.62) for k in c)
                     else:
                         c = tuple(int(k + (245 - k) * 0.8) for k in c)
+                if moss and not engaged:
+                    # moss keeps the stone's light and shade; it takes the grooves first, then
+                    # spreads over the faces in patches with soft edges
+                    thr = moss["crevice"] if t < moss["groove"] else moss["patch"]
+                    over = noise[y][x] - thr
+                    green = ramp(moss["colors"], t * 0.85 + (noise[y][x] - 0.5) * 0.3)
+                    if over > 0.04:
+                        c = green
+                    elif over > -0.03:
+                        c = blend(c, green, 0.55)
+                    elif mrnd.random() < moss["lichen"]:
+                        c = blend(c, hexc(0xC7CC86), 0.6)
             op[x, y] = c + (a,)
     return out
 
@@ -258,7 +322,7 @@ def main():
     # one pack.mcmeta for both: Minecraft 1.20.1 uses pack format 15 for resource and data packs
     write_json(os.path.join(out, "pack.mcmeta"), {"pack": {
         "pack_format": 15,
-        "description": "Stargate Journey gate variants: Origins, Continuum, Ark of Truth, Infinity",
+        "description": "Stargate Journey gate variants: " + ", ".join(v["name"] for v in VARIANTS.values()),
     }})
     print("built", ", ".join(VARIANTS))
     if len(sys.argv) > 3:
