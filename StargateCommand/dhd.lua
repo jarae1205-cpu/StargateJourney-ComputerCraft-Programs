@@ -20,8 +20,8 @@
 --
 --   The dome closes an open wormhole again. The look (Milky Way, Pegasus,
 --   Universe, Carter Addon Pack, Infinity, LanteaCraft, JSG, SG Network,
---   SG Network Pegasus and Replica) follows the gate; the arrows at the top of
---   the panel change it.
+--   SG Network Pegasus, Replica and Nox) follows the gate; the arrows at the
+--   top of the panel change it.
 --
 --   Usage:
 --     dhd              first advanced monitor, or this screen if there is none
@@ -43,7 +43,7 @@ local CONFIG = {
     -- monitor text scale
     textScale = 0.5,
     -- the DHD's look: "milky_way", "pegasus", "universe", "carter", "infinity", "lanteacraft",
-    -- "jsg", "sgnet", "sgnet_pegasus" or "replica"; nil follows the gate. The arrows on the
+    -- "jsg", "sgnet", "sgnet_pegasus", "replica" or "nox"; nil follows the gate. The arrows on the
     -- screen change it and it is remembered
     look = nil,
     -- send the address book entry's iris code when the wormhole opens
@@ -182,6 +182,16 @@ local LOOKS = {
         [colors.orange] = 0xF4F1E8, [colors.yellow] = 0x8C6A1C,
         [colors.magenta] = 0x6B4630, [colors.cyan] = 0xFFE3C2,
     }),
+    -- the DHD on the Nox homeworld: old stone grown with moss and lichen in the forest's
+    -- green shade, with the Milky Way DHD's amber glow and red dome
+    look("nox", "Nox", {
+        [colors.black] = 0x0B140D,
+        [colors.gray] = 0x3C4838, [colors.purple] = 0x222A20, [colors.green] = 0x121811,
+        [colors.brown] = 0x7A846E, [colors.pink] = 0x2C3327,
+        [colors.orange] = 0xFFA032, [colors.yellow] = 0xFFF1B8,
+        [colors.magenta] = 0x5E1610, [colors.cyan] = 0xFF3B1F,
+        [colors.lime] = 0x7ACB4A,
+    }),
 }
 local LOOK_BY_ID = {}
 for i, l in ipairs(LOOKS) do
@@ -197,6 +207,7 @@ local function lookFor(g)
     if g.mod == "sgcraft" and g.hasZpm and not g.variant then return LOOK_BY_ID.sgnet end
     local v = (g.variant or ""):lower()
     if v:find("infinity") then return LOOK_BY_ID.infinity end
+    if v:find("%f[%a]nox%f[%A]") then return LOOK_BY_ID.nox end
     if v:find("carter") or v:find("%f[%a]cap%f[%A]") then return LOOK_BY_ID.carter end
     if v:find("atlantis") or v:find("lantea") then return LOOK_BY_ID.pegasus end
     if v:find("destiny") then return LOOK_BY_ID.universe end

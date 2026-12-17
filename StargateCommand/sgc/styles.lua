@@ -155,6 +155,20 @@ S.LIST = {
         }),
     },
     {
+        -- the Nox homeworld (SG-1, "The Nox"): a Milky Way gate in a forest clearing,
+        -- its stone grown with moss, tall trees on either side, and the Nox's floating
+        -- city in the sky above the trees
+        id = "nox", room = "NOX FOREST", name = "Nox", series = "Stargate SG-1", place = "Nox homeworld",
+        shape = "v", track = true, moss = true, backdrop = "nox", gateScale = 0.74, gateLift = -0.07,
+        palette = palette({
+            [colors.black] = 0x0B1A0F, [colors.white] = 0xF4F7EE,
+            [colors.lightGray] = 0x7F8A78, [colors.gray] = 0x334030, [colors.brown] = 0x5A6152, [colors.pink] = 0xC6CEBC,
+            [colors.magenta] = 0x4E3820, [colors.orange] = 0xFF8C2A, [colors.yellow] = 0xFFD98A,
+            [colors.lime] = 0x5DA83A,
+            [colors.blue] = 0x0B3C9E, [colors.cyan] = 0x2A7FD8, [colors.lightBlue] = 0xA9CDEB,
+        }),
+    },
+    {
         id = "classic", room = "GATE ROOM", name = "Classic", series = "Stargate Journey",
         shape = "v", track = true, chevronWidth = 1.4,
         palette = palette({
@@ -309,7 +323,7 @@ local VARIANT_MATCH = {
     { "%f[%a]ark%f[%A]", "ark" }, { "truth", "ark" },
     { "sg%-?1", "sg1" }, { "promo", "sg1" }, { "movie", "movie" }, { "atlantis", "atlantis" }, { "lantea", "atlantis" },
     { "infinity", "infinity" }, { "hybrid", "hybrid" }, { "legacy", "hybrid" }, { "destiny", "universe" },
-    { "universe", "universe" }, { "tollan", "tollan" }, { "classic", "classic" },
+    { "universe", "universe" }, { "tollan", "tollan" }, { "%f[%a]nox%f[%A]", "nox" }, { "classic", "classic" },
     { "supergate", "ori" }, { "%f[%a]ori%f[%A]", "ori" }, { "carter", "cap" }, { "%f[%a]cap%f[%A]", "cap" },
     { "%f[%a]network%f[%A]", "network" }, { "computer", "sgc_computer" },
 }

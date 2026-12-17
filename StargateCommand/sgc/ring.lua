@@ -38,7 +38,7 @@ function Ring.position(i, total)
     return i
 end
 
-local Z_NONE, Z_STONE, Z_SHADE, Z_TRACK, Z_RIM, Z_HORIZON, Z_BAND, Z_FROST = 0, 1, 2, 3, 4, 5, 6, 7
+local Z_NONE, Z_STONE, Z_SHADE, Z_TRACK, Z_RIM, Z_HORIZON, Z_BAND, Z_FROST, Z_MOSS = 0, 1, 2, 3, 4, 5, 6, 7, 8
 
 function Ring.new(canvas, cx, cy, radius)
     local self = setmetatable({ canvas = canvas, cx = cx, cy = cy, R = radius, zones = {} }, Ring)
@@ -162,11 +162,119 @@ local function capScene(x, y, cx, cy, R)
     return colors.lightBlue
 end
 
+-- a scatter for leaves, bark and grass that doesn't form streaks: 0 to m - 1
+local function scatter(x, y, m)
+    local n = x * 157 + y * 311
+    return (n * n * 41 + n * 7 + x * 13) % m
+end
+
+-- the Nox homeworld: tall trees either side of the gate, the forest canopy over it,
+-- the Nox's floating city in a gap in the leaves, and the forest floor.
+-- Trees: { distance from the gate's centre, half width, foot } in gate radii
+local NOX_TREES = { { 1.3, 0.09, 1.0 }, { 1.78, 0.14, 1.2 }, { 2.5, 0.2, 1.45 }, { 3.45, 0.28, 1.75 } }
+local NOX_FAR = { 1.52, 2.08, 2.95, 3.95 }
+
+-- the floating city: a bowl of pale stone under a platform of domes and spires,
+-- its platform at top and drawn k times its full size
+local function noxCity(u, v, top, k)
+    u, v, top = u / k, -1.5 + (v - top) / k, -1.5
+    -- the bowl under the platform, coming to a point
+    if v >= top and v <= top + 0.3 then
+        local f = (v - top) / 0.3
+        local half = 0.62 * (1 - f ^ 1.6)
+        if abs(u) <= half then
+            if v < top + 0.04 then return colors.white end
+            return (u > half * 0.3 or f > 0.75) and colors.green or colors.pink
+        end
+    end
+    -- the dome in the middle and two smaller ones
+    for _, d in ipairs({ { 0, 0.19, 0.17 }, { -0.36, 0.1, 0.09 }, { 0.36, 0.1, 0.09 } }) do
+        local ex, ey = (u - d[1]) / d[2], (v - top) / d[3]
+        if ey <= 0 and ex * ex + ey * ey <= 1 then
+            return ex > 0.3 and colors.pink or colors.white
+        end
+    end
+    -- spires: { position, half width, height above the platform }
+    for _, sp in ipairs({ { 0, 0.03, 0.36 }, { -0.21, 0.035, 0.25 }, { 0.21, 0.035, 0.25 }, { -0.5, 0.03, 0.17 }, { 0.5, 0.03, 0.17 } }) do
+        if v < top and v >= top - sp[3] then
+            local w = sp[2] * (1 - 0.5 * (top - v) / sp[3])
+            if abs(u - sp[1]) <= w then return u > sp[1] and colors.pink or colors.white end
+        end
+    end
+    return nil
+end
+
+local function noxScene(x, y, cx, cy, R)
+    local dx, dy = (x - 0.5) - cx, (y - 0.5) - cy
+    local u, v = dx / R, dy / R
+    local au = abs(u)
+    -- the city is smaller and lower when there is little sky above the gate
+    local skyTop = (0.5 - cy) / R
+    local k = math.min(1, (-1.1 - skyTop) / 0.8)
+    local cityTop = k < 1 and skyTop + 0.4 * k or -1.5
+    -- the canopy hangs low over the trees and opens up over the gate; the leaves
+    -- grow in clumps of 2 x 2 pixels
+    local open = math.max(0, 1 - (u / 1.2) ^ 2)
+    local edge = -0.92 - 0.95 * open + 0.1 * sin(u * 5.3) + 0.05 * sin(u * 13.1)
+    if v < edge then
+        local bx, by = floor(x / 2), floor(y / 2)
+        if not (v > edge - 0.12 and scatter(bx, by, 3) == 0) then
+            local n = scatter(bx, by, 29)
+            if n < 4 then return colors.black end
+            if n < 9 then return colors.gray end
+            if n == 9 and v < edge - 0.3 then return colors.lightBlue end
+            return colors.lime
+        end
+    end
+    -- the trees, nearest first
+    for i = #NOX_TREES, 1, -1 do
+        local t = NOX_TREES[i]
+        local foot = t[3]
+        if v <= foot then
+            -- roots spread out near the foot
+            local hw = t[2] * (1 + math.max(0, (v - (foot - 0.3)) / 0.3) * 0.7)
+            local off = au - t[1]
+            if abs(off) <= hw then
+                -- shade on the side away from the gate, and lines in the bark
+                if off > hw * 0.45 then return colors.gray end
+                if scatter(x, floor(y / 4), 11) == 0 then return colors.gray end
+                return colors.brown
+            end
+        end
+    end
+    -- the forest floor: a dark line far off, a shadow at the gate's foot, then grass
+    if v > 0.84 then
+        if v < 0.89 then return colors.gray end
+        if au < 0.85 and v < 1.06 then return colors.gray end
+        local n = scatter(floor(x / 2), y, 19)
+        if n < 3 then return colors.gray end
+        if n == 3 then return colors.black end
+        return colors.lime
+    end
+    -- the sky through the gap in the leaves, with the city in it
+    local skyFloor = -0.62 - 0.5 * (u / 1.2) ^ 2
+    if au < 1.2 and v < skyFloor + 0.1 then
+        local c = k > 0.25 and noxCity(u, v, cityTop, k)
+        if c then return c end
+        -- wisps of cloud under the city
+        local wisp = v - cityTop - 0.36 * k + 0.03 * sin(u * 9)
+        if wisp > -0.04 and wisp < 0.04 and au < 0.95 and scatter(floor(x / 3), y, 4) ~= 0 then return colors.white end
+        if v < skyFloor then return colors.lightBlue end
+        if (x + y) % 2 == 0 then return colors.lightBlue end
+    end
+    -- the dark forest behind, with far-off trunks
+    for _, p in ipairs(NOX_FAR) do
+        if abs(au - p) <= 0.05 and v < 0.95 then return colors.gray end
+    end
+    return nil
+end
+
 -- what is behind the gate: black, a starfield, or a style's own wall (nil = black)
 function Ring.backdropAt(style, x, y, cx, cy, R)
     if style.stars then return Ring.starAt(x, y) end
     if style.backdrop == "infinity" then return infinityWall(x, y, cx, cy, R) end
     if style.backdrop == "cap" then return capScene(x, y, cx, cy, R) end
+    if style.backdrop == "nox" then return noxScene(x, y, cx, cy, R) end
     return nil
 end
 
@@ -335,8 +443,9 @@ function Ring:zonesFor(style)
         if z == Z_STONE and not style.track and style.shape == "light" and d > rimR + 0.05 and d < 0.84 then
             z = Z_BAND
         end
-        -- weathered stone: worn, darker specks; frozen stone: specks of ice, more on the outer edge
-        if (style.weathered or style.frost) and (z == Z_STONE or z == Z_TRACK or z == Z_SHADE and d > trackR) then
+        -- weathered stone: worn, darker specks; frozen stone: specks of ice, more on the outer edge;
+        -- mossy stone: moss on the outer stone, thickest at the top where rain runs off
+        if (style.weathered or style.frost or style.moss) and (z == Z_STONE or z == Z_TRACK or z == Z_SHADE and d > trackR) then
             local p = self.pi[j]
             local x, y = (p - 1) % self.canvas.w + 1, floor((p - 1) / self.canvas.w) + 1
             local h = (x * 3571 + y * 2909 + (x * y) % 97) % 61
@@ -345,6 +454,12 @@ function Ring:zonesFor(style)
                 -- a less regular pattern than the wear, so the ice doesn't form streaks
                 local n = x * 157 + y * 311
                 if (n * n * 41 + n * 7) % 1009 < (d > 0.93 and 150 or 70) then z = Z_FROST end
+            end
+            if style.moss and z ~= Z_TRACK then
+                local n = x * 211 + y * 389
+                local top = cos(rad(a))
+                local chance = (d > 0.9 and 260 or 90) + floor(math.max(0, top) * 260)
+                if (n * n * 37 + n * 11) % 1009 < chance then z = Z_MOSS end
             end
         end
         -- chevrons
@@ -576,6 +691,8 @@ function Ring:draw(style, view)
             c = STONE
         elseif z == Z_FROST then
             c = IDX[colors.white]
+        elseif z == Z_MOSS then
+            c = IDX[colors.lime]
         elseif z == Z_SHADE or z == Z_RIM then
             c = SHADE
         elseif z == Z_TRACK or z == Z_BAND then

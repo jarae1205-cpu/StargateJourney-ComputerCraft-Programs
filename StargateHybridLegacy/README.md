@@ -46,7 +46,7 @@ The gate is drawn with ComputerCraft's 2×3 drawing characters, so each terminal
 - **Event horizon**: a bright core with moving ripples and glitter. The wormhole opens with a short kawoosh.
 - **Iris**: closes from the rim inwards as the real iris moves.
 
-The style follows the gate automatically: SG-1 orange for Milky Way, Atlantis blue for Pegasus, Universe white, red for the Classic movie gate and teal for Tollan. On the Config page, **Gate style** can also be set to Infinity or to one of three styles based on the 1.12.2 era mods:
+The style follows the gate automatically: SG-1 orange for Milky Way, Atlantis blue for Pegasus, Universe white, red for the Classic movie gate and teal for Tollan. On the Config page, **Gate style** can also be set to Nox (a Milky Way gate grown with moss, as on the Nox homeworld in SG-1), Infinity, or one of three styles based on the 1.12.2 era mods:
 
 - **SGCraft**: red chevrons with yellow centres and a deep blue horizon
 - **SG Network**: a dark ring with cyan symbols and blue chevrons
