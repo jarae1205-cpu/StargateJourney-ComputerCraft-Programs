@@ -29,7 +29,7 @@
 --     dhd term         this screen
 --
 
-local VERSION = "1.2"
+local VERSION = "1.3"
 
 --
 -- CONFIGURATION
@@ -43,8 +43,9 @@ local CONFIG = {
     -- monitor text scale
     textScale = 0.5,
     -- the DHD's look: "milky_way", "pegasus", "universe", "carter", "infinity", "lanteacraft",
-    -- "jsg", "sgnet", "sgnet_pegasus" or "replica"; nil follows the gate. The arrows on the
-    -- screen change it and it is remembered
+    -- "jsg", "sgnet", "sgnet_pegasus", "replica", "lcars", "jumpgate", "aperture", "blackmesa",
+    -- "hologram" or "brick"; nil follows the gate. The arrows on the screen change it and it
+    -- is remembered
     look = nil,
     -- send the address book entry's iris code when the wormhole opens
     sendCodes = true,
@@ -181,6 +182,52 @@ local LOOKS = {
         [colors.brown] = 0x1D2024, [colors.pink] = 0xC9A04A,
         [colors.orange] = 0xF4F1E8, [colors.yellow] = 0x8C6A1C,
         [colors.magenta] = 0x6B4630, [colors.cyan] = 0xFFE3C2,
+    }),
+    -- looks from other series and games
+    -- Star Trek's LCARS: a black console, periwinkle keys with dark symbols, an orange rim,
+    -- orange light and a peach dome
+    look("lcars", "LCARS", {
+        [colors.gray] = 0x000000, [colors.purple] = 0xFF9900, [colors.green] = 0x000000,
+        [colors.brown] = 0x9999FF, [colors.pink] = 0x1A1A40,
+        [colors.orange] = 0xFF9900, [colors.yellow] = 0x000000,
+        [colors.magenta] = 0xCC6666, [colors.cyan] = 0xFFCC99,
+    }),
+    -- a Babylon 5 jumpgate's console: grey steel, amber lights, a yellow dome like an outgoing vortex
+    look("jumpgate", "Jumpgate", {
+        [colors.gray] = 0x3E424A, [colors.purple] = 0x24272C, [colors.green] = 0x121418,
+        [colors.brown] = 0x5E646E, [colors.pink] = 0xC4C9D1,
+        [colors.orange] = 0xFFB52E, [colors.yellow] = 0x3A2400,
+        [colors.magenta] = 0x5C3300, [colors.cyan] = 0xFFE070,
+    }),
+    -- a Portal test chamber: white panels, black symbols, keys that light portal blue and an
+    -- orange dome
+    look("aperture", "Aperture", {
+        [colors.gray] = 0xD7DCE1, [colors.purple] = 0x7C838B, [colors.green] = 0xA9B0B7,
+        [colors.brown] = 0xF7F9FB, [colors.pink] = 0x2A2E33,
+        [colors.orange] = 0x1E9BFF, [colors.yellow] = 0xFFFFFF,
+        [colors.magenta] = 0xB85A10, [colors.cyan] = 0xFF8A1E,
+    }),
+    -- Half-Life's Black Mesa: dark steel inside a hazard-yellow rim, keys that light the orange
+    -- of the hazard suit, and a dome that glows the green of the border world
+    look("blackmesa", "Black Mesa", {
+        [colors.gray] = 0x34373A, [colors.purple] = 0xE0B020, [colors.green] = 0x151617,
+        [colors.brown] = 0x4E5256, [colors.pink] = 0xFFB347,
+        [colors.orange] = 0xFF8C00, [colors.yellow] = 0x2A1A00,
+        [colors.magenta] = 0x1E4A1A, [colors.cyan] = 0xA6F070,
+    }),
+    -- a Clone Wars hologram: the whole DHD in projected blue
+    look("hologram", "Hologram", {
+        [colors.gray] = 0x0E2A40, [colors.purple] = 0x6FCBFF, [colors.green] = 0x06121C,
+        [colors.brown] = 0x123A5A, [colors.pink] = 0x8ED8FF,
+        [colors.orange] = 0xBFEFFF, [colors.yellow] = 0x0A2540,
+        [colors.magenta] = 0x1D4F78, [colors.cyan] = 0xE6F8FF,
+    }),
+    -- toy bricks: a grey studded base, yellow key bricks with black prints, a red dome
+    look("brick", "Brick", {
+        [colors.gray] = 0xA3A7AB, [colors.purple] = 0x55595D, [colors.green] = 0x3A3C3E,
+        [colors.brown] = 0xF2CD37, [colors.pink] = 0x1B2A34,
+        [colors.orange] = 0xFF5A1E, [colors.yellow] = 0xFFF4D0,
+        [colors.magenta] = 0xB4140A, [colors.cyan] = 0xFF6A4A,
     }),
 }
 local LOOK_BY_ID = {}

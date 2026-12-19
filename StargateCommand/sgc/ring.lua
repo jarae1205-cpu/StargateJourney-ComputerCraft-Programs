@@ -13,6 +13,7 @@
 --   chase    = 123,                  angle of the dialing light, or nil
 --   openedAt = clock, closingAt = clock,   wormhole open / closing since
 --   iris     = 0-100,                percent closed, nil = no iris
+--   incoming = true,                 the wormhole comes from another gate (some looks show it)
 -- }
 --
 
@@ -38,7 +39,7 @@ function Ring.position(i, total)
     return i
 end
 
-local Z_NONE, Z_STONE, Z_SHADE, Z_TRACK, Z_RIM, Z_HORIZON, Z_BAND, Z_FROST = 0, 1, 2, 3, 4, 5, 6, 7
+local Z_NONE, Z_STONE, Z_SHADE, Z_TRACK, Z_RIM, Z_HORIZON, Z_BAND, Z_FROST, Z_HAZARD, Z_STUD = 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
 
 function Ring.new(canvas, cx, cy, radius)
     local self = setmetatable({ canvas = canvas, cx = cx, cy = cy, R = radius, zones = {} }, Ring)
@@ -162,11 +163,53 @@ local function capScene(x, y, cx, cy, R)
     return colors.lightBlue
 end
 
+-- a test chamber (Aperture): a wall of white panels with dark seams, a darker floor
+local function apertureWall(x, y, cx, cy, R)
+    local dy = (y - 0.5) - cy
+    if dy > R * 1.14 then
+        -- floor tiles, wider and darker
+        local p = math.max(8, floor(R * 0.55))
+        if (x % p == 0) or (floor(y - cy) % floor(p / 2) == 0) then return colors.gray end
+        return colors.magenta
+    end
+    local p = math.max(6, floor(R * 0.36))
+    if (floor(x - cx) % p == 0) or (floor(y - cy) % p == 0) then return colors.pink end
+    return colors.brown
+end
+
+-- a holoprojector (Hologram): a flat emitter under the gate and a faint beam up to it
+local function holoProjector(x, y, cx, cy, R)
+    local dx, dy = (x - 0.5) - cx, (y - 0.5) - cy
+    local ey = R * 1.22
+    local ex, ez = dx / (R * 0.34), (dy - ey) / (R * 0.075)
+    local e = ex * ex + ez * ez
+    if e <= 1 then return e > 0.55 and colors.lightGray or colors.gray end
+    if dy < ey and dy > -R * 0.15 then
+        local half = (ey - dy) / (ey + R * 0.15) * R * 1.02
+        if abs(dx) < half then
+            local h = (x * 7 + y * 13) % 9
+            if h == 0 or (abs(abs(dx) - half) < 1 and y % 2 == 0) then return colors.gray end
+        end
+    end
+    return nil
+end
+
+-- a green toy baseplate under the gate (Brick), studded
+local function baseplate(x, y, cx, cy, R)
+    local dy = (y - 0.5) - cy
+    if dy < R * 0.97 then return nil end
+    if x % 4 == 1 and y % 3 == 2 then return colors.gray end
+    return colors.lime
+end
+
 -- what is behind the gate: black, a starfield, or a style's own wall (nil = black)
 function Ring.backdropAt(style, x, y, cx, cy, R)
     if style.stars then return Ring.starAt(x, y) end
     if style.backdrop == "infinity" then return infinityWall(x, y, cx, cy, R) end
     if style.backdrop == "cap" then return capScene(x, y, cx, cy, R) end
+    if style.backdrop == "aperture" then return apertureWall(x, y, cx, cy, R) end
+    if style.backdrop == "holo" then return holoProjector(x, y, cx, cy, R) end
+    if style.backdrop == "baseplate" then return baseplate(x, y, cx, cy, R) end
     return nil
 end
 
@@ -204,8 +247,9 @@ function Ring:segmentZones(style)
             local sgm = a / segW
             local k = floor(sgm)
             local f = sgm - k
-            -- the gap is about 1.5 pixels wide whatever the size
-            local gap = math.max(0.06, 0.75 / (d * self.R * rad(segW)))
+            -- the gap is about 1.5 pixels wide whatever the size, or wide gaps between
+            -- the arms of a jumpgate
+            local gap = style.armGap and style.armGap / 2 or math.max(0.06, 0.75 / (d * self.R * rad(segW)))
             if f < gap then
                 z = 300 + k % n
             elseif f > 1 - gap then
@@ -213,7 +257,12 @@ function Ring:segmentZones(style)
             elseif d > 1 - 1.2 * px or d < inner + 1.0 * px or f < gap + 0.05 or f > 1 - gap - 0.05 then
                 z = 400 + k % n
             elseif d > seamIn and d < seamOut then
-                z = 200 + k % n
+                -- a jumpgate's arm has a row of separate lights along it
+                if style.armLights and floor(rad(a) * d * self.R / 2.2) % 2 == 1 then
+                    z = 100 + k % n
+                else
+                    z = 200 + k % n
+                end
             else
                 z = 100 + k % n
             end
@@ -335,6 +384,24 @@ function Ring:zonesFor(style)
         if z == Z_STONE and not style.track and style.shape == "light" and d > rimR + 0.05 and d < 0.84 then
             z = Z_BAND
         end
+        -- yellow and black hazard stripes, slanted, round the outer edge (Black Mesa)
+        if style.hazard and (z == Z_STONE or z == Z_SHADE) and d > 0.87 and d < 1 - 1.2 * px then
+            local stripes = math.max(12, floor(2 * math.pi * R / 8))
+            local q = a / 360 * stripes + d * R / 4
+            z = (floor(q) % 2 == 0) and Z_HAZARD or Z_SHADE
+        end
+        -- toy bricks: two courses of bricks with staggered joints, studs along the rim (Brick)
+        if style.bricks then
+            local mid = (trackR + 1) / 2
+            if z == Z_STONE then
+                local course = d > mid and 1 or 0
+                local s = rad(a) * d * R + course * 5.5
+                if s % 11 < 1 or abs(d - mid) < 0.6 * px then z = Z_SHADE end
+            elseif z == Z_NONE and d > 1 and d <= 1 + 2.2 * px then
+                local s = rad(a) * R
+                if s % 5 > 1.2 and s % 5 < 3.8 then z = Z_STUD end
+            end
+        end
         -- weathered stone: worn, darker specks; frozen stone: specks of ice, more on the outer edge
         if (style.weathered or style.frost) and (z == Z_STONE or z == Z_TRACK or z == Z_SHADE and d > trackR) then
             local p = self.pi[j]
@@ -409,6 +476,45 @@ local function swirlColor(v)
     return IDX[colors.white]
 end
 
+-- a jumpgate's vortex (Babylon 5): three spiral arms round a bright eye. It swirls in,
+-- yellow, when this gate opens it, and out, blue, when something comes through
+local function vortexColor(h, a, t, incoming)
+    if h < 0.07 then return IDX[colors.white] end
+    local dir = incoming and -1 or 1
+    local q = a / 360 * 3 + math.log(h) * 1.4 + dir * t * 0.8
+    local v = (0.5 + 0.5 * sin(q * 2 * math.pi)) * 0.6 + (1 - h) ^ 1.6 * 0.55
+    if incoming then return swirlColor(v) end
+    if v < 0.36 then return IDX[colors.magenta] end
+    if v < 0.56 then return IDX[colors.brown] end
+    if v < 0.8 then return IDX[colors.pink] end
+    return IDX[colors.white]
+end
+
+-- a portal (Aperture): a glowing rim, blue going out and orange coming in, and the
+-- panels of the chamber on the other side seen through it
+local function portalColor(h, a, t, incoming, x, y, rpx)
+    local s = 0.025 * sin(rad(a) * 9 + t * 5)
+    if h > 0.9 + s then return IDX[incoming and colors.yellow or colors.lightBlue] end
+    if h > 0.8 + s then return IDX[incoming and colors.orange or colors.cyan] end
+    local p = math.max(5, floor(rpx * 0.42))
+    if (x + floor(p / 2)) % p == 0 or y % p == 0 then return IDX[colors.gray] end
+    return IDX[colors.blue]
+end
+
+-- a border-world portal (Black Mesa): a green swirl with bolts of lightning across it
+local function xenBolt(h, a, t, rpx)
+    local frame = floor(t * 6)
+    if frame % 3 == 2 or h < 0.12 then return false end
+    for b = 1, 3 do
+        local seed = frame * 7 + b * 13
+        local base = (seed * 137.508) % 360
+        local jag = base + 16 * sin(h * 9 + seed) + 7 * sin(h * 23 + seed * 3)
+        local diff = abs((a - jag + 180) % 360 - 180)
+        if rad(diff) * h * rpx < 1.2 then return true end
+    end
+    return false
+end
+
 -- the gate as the SGC's dialing computer draws it: circles and ticks, the symbol
 -- track turning with the ring, chevrons that fill in as they lock, rippling lines
 -- for the wormhole and a line drawing of the iris
@@ -444,11 +550,17 @@ function Ring:drawWire(style, view)
     local irisAperture = view.iris and (1 - view.iris / 100) * horizonR or nil
     local chase = view.chase and floor(((view.chase - rot) % 360) / segW + 0.5) % symbols
     local bandIn, bandOut = rimR + (trackR - rimR) * 0.3, trackR - (trackR - rimR) * 0.3
+    -- a hologram: scan lines, and a brighter line sweeping down through it
+    local holo, w = style.holo, self.canvas.w
+    local sweep = holo and (t * 14) % (self.R * 3) or 0
+    local BG = style.backdrop and self:background(style) or nil
 
     for j = 1, #pi do
         local z = zone[j]
         local c = BLACK
-        if z == Z_LINE then
+        if z == Z_NONE then
+            if BG then c = BG[j] end
+        elseif z == Z_LINE then
             c = LINE
         elseif z == Z_DIM then
             c = DIM
@@ -494,6 +606,12 @@ function Ring:drawWire(style, view)
             if kind == 1 then c = on and ON or DIM
             elseif kind == 2 then c = on and ON or BLACK
             else c = on and CORE or OFF end
+        end
+        if holo and c ~= BLACK and z ~= Z_NONE then
+            local y = floor((pi[j] - 1) / w) + 1
+            local row = (y - self.cy + self.R * 1.5) % (self.R * 3)
+            if abs(row - sweep) < 1 then c = WHITE
+            elseif y % 3 == 0 then c = (c == LINE or c == ON or c == CORE or c == WHITE or c == LIGHT) and DIM or BLACK end
         end
         px[pi[j]] = c
     end
@@ -545,7 +663,7 @@ function Ring:draw(style, view)
         for k = 0, count - 1 do segLit[k] = true end
         if view.chase and count < n and floor(t * 6) % 2 == 0 then segLit[count] = true end
         -- energy arcs while it dials and as the wormhole forms
-        arcs = count > 0 and (not view.openedAt or t - view.openedAt < 1.6)
+        arcs = not style.noArcs and count > 0 and (not view.openedAt or t - view.openedAt < 1.6)
     end
     local LIT, HOT, ARC, WHITE = IDX[colors.orange], IDX[colors.yellow], IDX[colors.lightBlue], IDX[colors.white]
     if style.rays then self:drawRays(view, t) end
@@ -564,11 +682,12 @@ function Ring:draw(style, view)
                     c = BG and BG[j] or BLACK
                 end
             elseif kind == 4 then
-                c = SHADE
+                -- a jumpgate's arm: its edge glows when the arm is lit
+                c = (style.armLights and segLit[k]) and LIT or SHADE
             elseif kind == 2 then
                 c = segLit[k] and HOT or SHADE
             else
-                c = segLit[k] and LIT or STONE
+                c = (segLit[k] and not style.armLights) and LIT or STONE
             end
         elseif z == Z_NONE then
             c = BG and BG[j] or nil
@@ -576,6 +695,10 @@ function Ring:draw(style, view)
             c = STONE
         elseif z == Z_FROST then
             c = IDX[colors.white]
+        elseif z == Z_HAZARD then
+            c = CORE
+        elseif z == Z_STUD then
+            c = STONE
         elseif z == Z_SHADE or z == Z_RIM then
             c = SHADE
         elseif z == Z_TRACK or z == Z_BAND then
@@ -603,7 +726,18 @@ function Ring:draw(style, view)
             elseif mode then
                 local h = d / horizonR
                 local a = pang[j]
-                if mode == "kawoosh" and age < 0.55 then
+                if style.horizon == "portal" and mode == "kawoosh" and age < 0.55 then
+                    -- a portal opens from the middle, rim first
+                    local edge = age / 0.55
+                    if h < edge - 0.12 then
+                        local p = pi[j]
+                        c = portalColor(h / math.max(edge, 0.01), a, t, view.incoming, (p - 1) % self.canvas.w + 1, floor((p - 1) / self.canvas.w) + 1, horizonR * R)
+                    elseif h < edge then
+                        c = IDX[view.incoming and colors.yellow or colors.lightBlue]
+                    else
+                        c = BG and BG[j] or BLACK
+                    end
+                elseif mode == "kawoosh" and age < 0.55 then
                     local burst = age / 0.55 * 1.2
                     if h < burst * 0.55 then c = IDX[colors.white]
                     elseif h < burst * 0.85 then c = IDX[colors.lightBlue]
@@ -615,6 +749,31 @@ function Ring:draw(style, view)
                     local boost = 0
                     if mode == "kawoosh" then boost = math.max(0, 1 - (age - 0.55) / 1.05) end
                     c = speckleColor(h, a, t, horizonR * R, style.glow, boost)
+                elseif style.horizon == "portal" then
+                    local p = pi[j]
+                    c = portalColor(h, a, t, view.incoming, (p - 1) % self.canvas.w + 1, floor((p - 1) / self.canvas.w) + 1, horizonR * R)
+                elseif style.horizon == "vortex" then
+                    c = vortexColor(h, a, t, view.incoming)
+                elseif style.horizon == "xen" then
+                    if xenBolt(h, a, t, horizonR * R) then
+                        c = IDX[colors.white]
+                    else
+                        local v = horizonSwirl(h, a, t)
+                        if mode == "kawoosh" then v = v + (1 - (age - 0.55) / 1.05) * 0.45 end
+                        c = swirlColor(v)
+                    end
+                elseif style.horizon == "blocky" then
+                    -- the swirl in chunky blocks laid like bricks, 4 x 2 pixels each
+                    local p, cw = pi[j], self.canvas.w
+                    local x, y = (p - 1) % cw + 1, floor((p - 1) / cw) + 1
+                    local by = floor((y - 1) / 2)
+                    local shift = (by % 2) * 2
+                    local bx = floor((x - 1 + shift) / 4) * 4 + 2 - shift
+                    local dx, dy = (bx + 0.5) - self.cx, (by * 2 + 1) - self.cy
+                    local bd = sqrt(dx * dx + dy * dy) / R / horizonR
+                    local v = horizonSwirl(math.min(bd, 1), math.deg(atan2(dx, -dy)) % 360, t)
+                    if mode == "kawoosh" then v = v + (1 - (age - 0.55) / 1.05) * 0.45 end
+                    c = swirlColor(v)
                 elseif style.horizon == "spiral" then
                     -- a cartoon whirlpool: ink lines curling into the middle
                     local q = a / 360 * 16 + h * 2.2 - t * 0.25

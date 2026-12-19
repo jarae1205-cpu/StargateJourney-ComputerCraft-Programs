@@ -13,7 +13,7 @@
 --   An advanced computer is recommended (mouse + colour).
 --
 
-local VERSION = "1.1"
+local VERSION = "1.2"
 
 --
 -- CONFIGURATION
@@ -284,8 +284,25 @@ local THEMES = {
     -- multi-coloured chevrons: amber, red and purple pairs with a blue master chevron
     hybrid    = { name = "Legacy Hybrid", header = colors.blue,  title = colors.lightBlue, address = colors.lightBlue, lit = colors.orange,    master = colors.lightBlue, button = colors.lightBlue,
                   palette = { colors.orange, colors.red, colors.purple, colors.purple, colors.red, colors.orange, colors.white, colors.white } },
+    -- looks from other series and games (headerText: text on the title bar, if not white)
+    -- Star Trek's LCARS: an orange bar with black text, periwinkle and orange, the gate as lines
+    lcars     = { name = "LCARS",         header = colors.orange, headerText = colors.black, headerDim = colors.brown, title = colors.black,
+                  address = colors.lightBlue, lit = colors.orange, master = colors.red, button = colors.orange },
+    -- a Babylon 5 jumpgate: four arms round a vortex, yellow going out and blue coming in
+    jumpgate  = { name = "Jumpgate",      header = colors.gray,  title = colors.yellow,    address = colors.yellow,    lit = colors.yellow,    master = colors.orange,    button = colors.yellow },
+    -- a Portal test chamber: white panels, blue and orange portals
+    aperture  = { name = "Aperture",      header = colors.lightGray, headerText = colors.black, headerDim = colors.gray, title = colors.blue,
+                  address = colors.lightBlue, lit = colors.lightBlue, master = colors.orange, button = colors.orange,
+                  palette = { colors.lightBlue, colors.orange } },
+    -- Half-Life's Black Mesa: hazard stripes, the orange of the hazard suit, a green portal
+    blackmesa = { name = "Black Mesa",    header = colors.gray,  title = colors.orange,    address = colors.orange,    lit = colors.orange,    master = colors.lime,      button = colors.orange },
+    -- a Clone Wars hologram: the gate in blue lines with scan lines
+    hologram  = { name = "Hologram",      header = colors.blue,  title = colors.lightBlue, address = colors.lightBlue, lit = colors.lightBlue, master = colors.white,     button = colors.lightBlue },
+    -- toy bricks: a grey studded ring, red chevrons, a blue wormhole, a green baseplate
+    brick     = { name = "Brick",         header = colors.red,   title = colors.yellow,    address = colors.yellow,    lit = colors.red,       master = colors.yellow,    button = colors.yellow },
 }
-local THEME_ORDER = { "auto", "milky_way", "sg1", "sgc_computer", "movie", "origins", "continuum", "ark", "pegasus", "atlantis", "universe", "tollan", "classic", "infinity", "ori", "hybrid", "sgcraft", "cap", "network" }
+local THEME_ORDER = { "auto", "milky_way", "sg1", "sgc_computer", "movie", "origins", "continuum", "ark", "pegasus", "atlantis", "universe", "tollan", "classic", "infinity", "ori", "hybrid", "sgcraft", "cap", "network",
+    "lcars", "jumpgate", "aperture", "blackmesa", "hologram", "brick" }
 
 local GATE_TYPES = {
     { match = "milky_way", name = "Milky Way", theme = "milky_way" },
@@ -1490,7 +1507,7 @@ local function panel(title, width, height)
     local th = theme()
     fill(x, y, width, height, colors.lightGray)
     fill(x, y, width, 1, th.header)
-    writeAt(x + 1, y, fit(title, width - 2), colors.white, th.header)
+    writeAt(x + 1, y, fit(title, width - 2), th.headerText or colors.white, th.header)
     return x, y, width, height
 end
 
@@ -1859,6 +1876,11 @@ local RING_COLORS = {
     atlantis = { colors.gray, colors.black, colors.gray, colors.cyan },
     -- black stone with teal edges and seams: the ring as a line drawing
     sgc_computer = { colors.black, colors.cyan, colors.black, colors.gray },
+    lcars    = { colors.black, colors.lightBlue, colors.black, colors.orange },
+    hologram = { colors.black, colors.lightBlue, colors.black, colors.blue },
+    aperture = { colors.white, colors.lightGray, colors.white, colors.white },
+    blackmesa = { colors.gray, colors.black, colors.gray, colors.lightGray },
+    brick    = { colors.lightGray, colors.gray, colors.gray, colors.white },
 }
 local atan2 = math.atan2 or math.atan
 
@@ -1872,10 +1894,19 @@ local function drawGatePicture(x0, y0, cols, rows, th)
     local cx, cy = w / 2, h / 2
     local R = math.min(w, h) / 2 / 1.1
     local cartoon = themeId == "infinity"
+    local jumpgate = themeId == "jumpgate"
     for y = 1, h do
         for x = 1, w do
             local c = colors.black
-            if supergate then
+            if themeId == "aperture" then
+                -- a test chamber wall of white panels
+                local p = math.max(5, math.floor(R * 0.36))
+                c = (math.floor(x - cx) % p == 0 or math.floor(y - cy) % p == 0) and colors.lightGray or colors.white
+                if y - cy > R * 1.14 then c = colors.gray end
+            elseif themeId == "brick" and y - 0.5 - cy > R * 0.97 then
+                -- a studded green baseplate
+                c = (x % 4 == 1 and y % 3 == 2) and colors.green or colors.lime
+            elseif supergate or jumpgate then
                 local star = (x * 7919 + y * 104729 + (x * y) % 131) % 1009
                 if star < 9 then c = star < 3 and colors.white or colors.gray end
             elseif cartoon then
@@ -1897,7 +1928,7 @@ local function drawGatePicture(x0, y0, cols, rows, th)
         end
     end
     local rc = RING_COLORS[themeId] or { colors.lightGray, colors.gray, colors.gray, colors.lightGray }
-    local plain = themeId == "tollan" or themeId == "universe"
+    local plain = themeId == "tollan" or themeId == "universe" or themeId == "aperture"
     local t = os.clock()
 
     local _, total, lit = chevronState()
@@ -1909,8 +1940,12 @@ local function drawGatePicture(x0, y0, cols, rows, th)
     iris = type(iris) == "number" and iris or nil
     local open = gate.connected
     local symbolsOnRing = (themeId == "pegasus" or themeId == "atlantis" or themeId == "universe") and 36 or 39
-    local hr = supergate and 0.82 or 0.66 -- event horizon radius
+    local hr = supergate and 0.82 or jumpgate and 0.76 or 0.66 -- event horizon radius
     local segmentsLit = open and 40 or math.floor(40 * lit / math.max(total, 1))
+    -- a jumpgate's four arms light up as the address is encoded
+    local armsLit = open and 4 or math.floor(4 * lit / math.max(total, 1))
+    -- the jumpgate and Aperture looks show which way the wormhole goes
+    local incoming = gate.state == "INCOMING"
 
     for y = 1, h do
         for x = 1, w do
@@ -1935,6 +1970,46 @@ local function drawGatePicture(x0, y0, cols, rows, th)
                         elseif themeId == "ark" then
                             -- the Ark's golden light
                             c = v < 0.36 and colors.brown or v < 0.56 and colors.orange or v < 0.8 and colors.yellow or colors.white
+                        elseif jumpgate then
+                            -- a vortex: three spiral arms, swirling in and yellow going out, out and blue coming in
+                            local q = a / 360 * 3 + math.log(math.max(hh, 0.01)) * 1.4 + (incoming and -1 or 1) * t * 0.8
+                            local vv = (0.5 + 0.5 * math.sin(q * 2 * math.pi)) * 0.6 + (1 - hh) ^ 1.6 * 0.55
+                            if hh < 0.07 or vv >= 0.8 then c = colors.white
+                            elseif incoming then c = vv < 0.36 and colors.blue or vv < 0.56 and colors.cyan or colors.lightBlue
+                            else c = vv < 0.36 and colors.brown or vv < 0.56 and colors.orange or colors.yellow end
+                        elseif themeId == "aperture" then
+                            -- a portal: a glowing rim, blue going out, orange coming in, the far chamber inside
+                            local s2 = 0.025 * math.sin(math.rad(a) * 9 + t * 5)
+                            if hh > 0.9 + s2 then c = incoming and colors.yellow or colors.lightBlue
+                            elseif hh > 0.8 + s2 then c = incoming and colors.orange or colors.blue
+                            else
+                                local p = math.max(4, math.floor(R * hr * 0.42))
+                                c = ((x + math.floor(p / 2)) % p == 0 or y % p == 0) and colors.lightGray or colors.gray
+                            end
+                        elseif themeId == "blackmesa" then
+                            -- a green border-world portal with bolts of lightning
+                            c = v < 0.36 and colors.green or v < 0.56 and colors.lime or v < 0.8 and colors.yellow or colors.white
+                            local frame = math.floor(t * 6)
+                            if frame % 3 ~= 2 and hh > 0.12 then
+                                for b = 1, 3 do
+                                    local seed = frame * 7 + b * 13
+                                    local jag = (seed * 137.508) % 360 + 16 * math.sin(hh * 9 + seed) + 7 * math.sin(hh * 23 + seed * 3)
+                                    local diff = math.abs((a - jag + 180) % 360 - 180)
+                                    if math.rad(diff) * hh * hr * R < 1.2 then c = colors.white end
+                                end
+                            end
+                        elseif themeId == "brick" then
+                            -- the swirl in chunky blocks, 4 x 2 pixels, laid like bricks
+                            local by = math.floor((y - 1) / 2)
+                            local shift = (by % 2) * 2
+                            local bx = math.floor((x - 1 + shift) / 4) * 4 + 2 - shift
+                            local qx, qy = bx + 0.5 - cx, by * 2 + 1 - cy
+                            local qd = math.min(1, math.sqrt(qx * qx + qy * qy) / R / hr)
+                            local qa = math.deg(atan2(qx, -qy)) % 360
+                            local qv = 0.24 + 0.46 * (1 - qd) ^ 1.4 + 0.17 * math.sin(qd * 15 - t * 3 + 1.3 * qd * math.sin(math.rad(qa) * 2 + t * 0.6))
+                            c = qv < 0.36 and colors.blue or qv < 0.56 and colors.cyan or qv < 0.8 and colors.lightBlue or colors.white
+                        elseif themeId == "hologram" then
+                            c = v < 0.45 and colors.blue or v < 0.75 and colors.lightBlue or colors.white
                         else
                             c = v < 0.36 and colors.blue or v < 0.56 and colors.cyan or v < 0.8 and colors.lightBlue or colors.white
                         end
@@ -1954,6 +2029,21 @@ local function drawGatePicture(x0, y0, cols, rows, th)
                             end
                         end
                     end
+                elseif jumpgate then
+                    -- four long arms with wide gaps, a row of lights along each
+                    if d >= 0.8 and d <= 1 then
+                        local f = (a / 90) % 1
+                        if f > 0.1 and f < 0.9 then
+                            local glowing = math.floor(a / 90) < armsLit
+                            if d > 0.97 or d < 0.83 or f < 0.14 or f > 0.86 then
+                                c = glowing and colors.orange or colors.gray
+                            elseif d > 0.88 and d < 0.92 and math.floor(math.rad(a) * d * R / 2.2) % 2 == 0 then
+                                c = glowing and colors.yellow or colors.gray
+                            else
+                                c = colors.lightGray
+                            end
+                        end
+                    end
                 elseif d <= 0.70 then
                     c = rc[2]
                 elseif d <= 0.86 and not plain then
@@ -1970,8 +2060,23 @@ local function drawGatePicture(x0, y0, cols, rows, th)
                     local n = x * 157 + y * 311
                     if themeId == "continuum" and (n * n * 41 + n * 7) % 1009 < (d > 0.93 and 130 or 60) then c = colors.white end
                 end
+                -- Black Mesa: slanted yellow and black hazard stripes round the edge
+                if themeId == "blackmesa" and d > 0.88 and d < 0.97 then
+                    local q = a / 360 * math.max(12, math.floor(2 * math.pi * R / 8)) + d * R / 4
+                    c = math.floor(q) % 2 == 0 and colors.yellow or colors.black
+                end
+                -- Brick: two courses of bricks with staggered joints, studs along the rim
+                if themeId == "brick" then
+                    if d > 0.88 and d <= 0.97 then
+                        local course = d > 0.925 and 1 or 0
+                        if (math.rad(a) * d * R + course * 5.5) % 11 < 1 or math.abs(d - 0.925) < 0.5 / R then c = rc[2] end
+                    elseif d > 1 and d < 1 + 2.2 / R then
+                        local sa = math.rad(a) * R % 5
+                        if sa > 1.2 and sa < 3.8 then c = rc[1] end
+                    end
+                end
                 -- chevrons
-                if not supergate and d >= 0.8 and d <= 1.06 then
+                if not supergate and not jumpgate and d >= 0.8 and d <= 1.06 then
                     local slot = math.floor(a / 40 + 0.5) % 9
                     local diff = math.abs(a - slot * 40)
                     if diff > 180 then diff = 360 - diff end
@@ -1982,9 +2087,14 @@ local function drawGatePicture(x0, y0, cols, rows, th)
                         local off, housing = colors.brown, colors.gray
                         if cartoon then off, housing = colors.gray, colors.black end
                         if themeId == "sgc_computer" then off, housing = colors.black, colors.cyan end
+                        if themeId == "lcars" then off, housing = colors.black, colors.orange end
+                        if themeId == "hologram" then off, housing = colors.black, colors.lightBlue end
+                        if themeId == "aperture" then off = colors.lightGray end
                         c = (diff <= hw * 0.6 and f > 0.12 and f < 0.86) and (on[pos] or off) or housing
                     end
                 end
+                -- a hologram: every third row is a darker scan line
+                if themeId == "hologram" and c and c ~= colors.black and y % 3 == 0 then c = colors.blue end
                 if c then px[(y - 1) * w + x] = c end
             end
         end
@@ -2177,8 +2287,8 @@ local function drawMain(L)
     local count = search.value ~= "" and ("(" .. #visible .. "/" .. #db.entries .. ")") or ("(" .. #db.entries .. ")")
     local title = " Personal Dialer "
     if #title + #count > L.w then title = " " end
-    writeAt(1, 1, title, colors.white, th.header)
-    writeAt(1 + #title, 1, count, colors.lightGray, th.header)
+    writeAt(1, 1, title, th.headerText or colors.white, th.header)
+    writeAt(1 + #title, 1, count, th.headerDim or colors.lightGray, th.header)
     -- right side: local address if it fits, otherwise the gate type
     local options = iface and { gate.localAddress and formatAddress(gate.localAddress), gate.typeName } or { "no interface" }
     for i = 1, 2 do
