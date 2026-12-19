@@ -291,6 +291,100 @@ S.LIST = {
             [colors.green] = 0xF0F0F0, [colors.purple] = 0xA9AEB6,
         }),
     },
+
+    -- Looks from other series and games. Pick them with STYLE; any gate can use them.
+
+    {
+        -- a starship computer screen in the style of Star Trek's LCARS: black, with
+        -- an orange elbow and bars of orange, lavender, peach and periwinkle around the
+        -- panels, the gate drawn as a schematic in lines. Panels down the left like the Console
+        id = "lcars", room = "STARGATE OPERATIONS", name = "LCARS", series = "Star Trek",
+        shape = "wire", track = true, console = true, lcars = true,
+        palette = palette({
+            [colors.black] = 0x000000, [colors.white] = 0xF5F0FF,
+            [colors.lightGray] = 0x9999FF, [colors.gray] = 0x33335C, [colors.brown] = 0x1A1A33, [colors.pink] = 0xCC99CC,
+            [colors.magenta] = 0x3D2A14, [colors.orange] = 0xFF9900, [colors.yellow] = 0xFFCC99,
+            [colors.blue] = 0x14204D, [colors.cyan] = 0x4D6BD9, [colors.lightBlue] = 0x99CCFF,
+            [colors.purple] = 0xCC99CC, [colors.green] = 0x1F1633,
+            [colors.red] = 0xCC4444, [colors.lime] = 0x99DD66,
+        }),
+    },
+    {
+        -- a jumpgate in the style of Babylon 5: four long arms round a vortex, in space.
+        -- The rows of lights along the arms come on as the address is encoded; the vortex
+        -- swirls in, yellow, when this gate opens it, and out, blue, when a ship comes through
+        id = "jumpgate", room = "JUMPGATE CONTROL", name = "Jumpgate", series = "Babylon 5",
+        shape = "segments", segments = 4, armGap = 0.2, armLights = true, noArcs = true, stars = true,
+        track = false, horizon = "vortex", ring = { track = 0.78, rim = 0.78, horizon = 0.74 },
+        palette = palette({
+            [colors.black] = 0x02030A, [colors.white] = 0xFFFBEA,
+            [colors.lightGray] = 0x8A8F99, [colors.gray] = 0x3A3D45,
+            [colors.orange] = 0xFFB52E, [colors.yellow] = 0xFFF0A0,
+            -- the yellow vortex (outgoing)
+            [colors.magenta] = 0x5C3300, [colors.brown] = 0xD98A10, [colors.pink] = 0xFFD45C,
+            -- the blue vortex (incoming)
+            [colors.blue] = 0x0A2470, [colors.cyan] = 0x2F6FE0, [colors.lightBlue] = 0x9CCBFF,
+        }),
+    },
+    {
+        -- a test chamber in the style of Portal: a white ring in front of a wall of white
+        -- panels. Outgoing, the gate opens a blue portal; incoming, an orange one, and you
+        -- see the panels of the chamber on the other side through it
+        id = "aperture", room = "TEST CHAMBER", name = "Aperture", series = "Portal",
+        shape = "slim", track = false, horizon = "portal", backdrop = "aperture", accent = colors.lightBlue,
+        ring = { track = 0.8, rim = 0.8, horizon = 0.76 },
+        lit = { colors.cyan, colors.orange }, master = colors.lightBlue,
+        palette = palette({
+            [colors.black] = 0x15171A, [colors.white] = 0xF7F9FB,
+            [colors.lightGray] = 0xE3E7EB, [colors.gray] = 0x5E656D,
+            -- the chamber wall: panels and their seams
+            [colors.brown] = 0xB9BFC6, [colors.pink] = 0x8E959D,
+            [colors.magenta] = 0x50565E, [colors.orange] = 0xFF8A1E, [colors.yellow] = 0xFFC870,
+            -- the far chamber through the portal, and the blue portal
+            [colors.blue] = 0x4A5058, [colors.cyan] = 0x1E9BFF, [colors.lightBlue] = 0x9AE0FF,
+        }),
+    },
+    {
+        -- a test lab in the style of Half-Life: a steel ring with yellow and black hazard
+        -- stripes round its edge, chevrons that light the orange of a hazard suit, and a
+        -- green border-world portal crackling with lightning
+        id = "blackmesa", room = "ANOMALOUS MATERIALS", name = "Black Mesa", series = "Half-Life",
+        shape = "v", track = true, chevronWidth = 1.1, hazard = true, horizon = "xen",
+        palette = palette({
+            [colors.black] = 0x0B0C0C,
+            [colors.lightGray] = 0x70757A, [colors.gray] = 0x2E3033, [colors.brown] = 0x4C5054, [colors.pink] = 0xA3A9AE,
+            [colors.magenta] = 0x4A2A0E, [colors.orange] = 0xFF8C00, [colors.yellow] = 0xFFD028,
+            [colors.blue] = 0x0C3A14, [colors.cyan] = 0x2E9C3C, [colors.lightBlue] = 0xA6F070, [colors.white] = 0xF4FFDC,
+        }),
+    },
+    {
+        -- a hologram in the style of Star Wars: The Clone Wars: the gate projected in blue
+        -- lines with scan lines running through it, over a holoprojector
+        id = "hologram", room = "HOLOPROJECTOR", name = "Hologram", series = "Star Wars: The Clone Wars",
+        shape = "wire", track = true, holo = true, backdrop = "holo",
+        palette = palette({
+            [colors.black] = 0x02060C, [colors.white] = 0xE6F8FF,
+            [colors.lightGray] = 0x6FCBFF, [colors.gray] = 0x1D4F78, [colors.brown] = 0x0C2236, [colors.pink] = 0x3A8CC4,
+            [colors.magenta] = 0x10304A, [colors.orange] = 0xBFEFFF, [colors.yellow] = 0xFFFFFF,
+            [colors.blue] = 0x0A2540, [colors.cyan] = 0x2A7FC0, [colors.lightBlue] = 0x8ED8FF,
+            [colors.purple] = 0x6FCBFF, [colors.green] = 0x0E2A40,
+            [colors.red] = 0xFF4A3A, [colors.lime] = 0x8CFF9E,
+        }),
+    },
+    {
+        -- a gate built from toy bricks, like a Lego City set: grey bricks with studs round
+        -- the rim, white printed tiles for the symbols, red chevron bricks that light up,
+        -- a wormhole of chunky blue blocks, and a green baseplate under it all
+        id = "brick", room = "BRICK CITY", name = "Brick", series = "Toy bricks",
+        shape = "v", track = true, bricks = true, horizon = "blocky", backdrop = "baseplate", gateLift = 0.05, accent = colors.yellow,
+        palette = palette({
+            [colors.black] = 0x101418, [colors.white] = 0xF4F4F4,
+            [colors.lightGray] = 0xA3A7AB, [colors.gray] = 0x55595D, [colors.brown] = 0x6C6E68, [colors.pink] = 0xE8EAEC,
+            [colors.magenta] = 0x7A120C, [colors.orange] = 0xFF4A1E, [colors.yellow] = 0xFFD500,
+            [colors.blue] = 0x0055BF, [colors.cyan] = 0x2C9BE6, [colors.lightBlue] = 0xA9D4F5,
+            [colors.lime] = 0x4B9F4A,
+        }),
+    },
 }
 
 S.BY_ID = {}

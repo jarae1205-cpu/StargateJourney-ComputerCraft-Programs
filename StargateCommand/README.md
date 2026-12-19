@@ -55,6 +55,12 @@ The look is picked from the gate type, its Stargate Journey variant, or the mod 
 | SG Network Pegasus | pick it with STYLE for an SGCraft 2.x Pegasus gate: near-black stone, symbols and chevrons that light blue |
 | LanteaCraft | LanteaCraft gates: a dark slate ring of glyphs, amber chevrons and a deep navy wormhole flecked with white |
 | Console | pick it with STYLE (any gate). A dialing console: boxed panels down the left, the gate as a plain grey ring on the right, see [below](#console) |
+| LCARS | pick it with STYLE (any gate). A starship screen in the style of Star Trek, see [below](#looks-from-other-series-and-games) |
+| Jumpgate | pick it with STYLE. A Babylon 5 jumpgate: four arms round a vortex |
+| Aperture | pick it with STYLE. A Portal test chamber: a white ring that opens blue and orange portals |
+| Black Mesa | pick it with STYLE. A Half-Life test lab: hazard stripes and a green portal crackling with lightning |
+| Hologram | pick it with STYLE. The gate as a blue Clone Wars hologram |
+| Brick | pick it with STYLE. A gate built from toy bricks on a green baseplate |
 
 ![The Carter Addon Pack style](../imgs/GateRoomCAP.png)
 
@@ -89,6 +95,27 @@ A dialing console laid out like a control room computer: an orange **SGC** badge
 *Left: an incoming wormhole against the closed iris. Right: dialing Abydos, chevron 4 encoded. On a 4x3 monitor, rendered from the headless test harness.*
 
 Pick it with **STYLE**; it works with every gate. On a monitor too narrow for a side panel it shows the gate with one status line, like the other looks.
+
+### Looks from other series and games
+
+Six looks borrowed from other science fiction, for a gate room that is a starship bridge, a jumpgate or a test chamber. Pick them with **STYLE**; they work with every gate and every mod, JSG's included.
+
+![LCARS, Jumpgate, Aperture, Black Mesa, Hologram and Brick](../imgs/GateRoomCrossover.png)
+
+*Top: LCARS dialing, chevron 4 encoded; the Jumpgate's vortex for an outgoing wormhole; Aperture's orange portal for an incoming one. Bottom: Black Mesa's green portal with its lightning, the Hologram and Brick, each with the wormhole open. Dialing a JSG gate by its symbol names, on a 4x3 monitor, rendered from the headless test harness.*
+
+- **LCARS** (Star Trek): a black screen framed by an orange elbow and blocks of lavender, peach and periwinkle with numbers on them, the way a starship's computer screens look. The panels are down the left, as in the [Console](#console), with titles in black on coloured bars and LCARS-coloured buttons. The gate is drawn as a schematic in lines.
+- **Jumpgate** (Babylon 5): four long arms round a vortex, in space. The row of lights along each arm comes on as the address is encoded. As in the show, the vortex is yellow and swirls in when this gate opens it, and blue and swirls out when something comes through from the other side.
+- **Aperture** (Portal): a white ring in front of a wall of white test chamber panels. Dialing out opens a blue portal; an incoming wormhole opens an orange one. Through it you see the panels of the chamber on the other side. The chevrons light blue and orange in turn.
+- **Black Mesa** (Half-Life): a steel ring with yellow and black hazard stripes round its edge. The chevrons light up in the orange of a hazard suit, and the wormhole is a green portal to the border world with bolts of lightning across it.
+- **Hologram** (Star Wars: The Clone Wars): the gate projected in blue lines above a holoprojector, with scan lines and a bright line sweeping down through it.
+- **Brick** (Lego City): a gate built of grey toy bricks, with studs round the rim, white printed tiles for the symbols and red chevron bricks that light up. It stands on a green baseplate, and its wormhole is made of chunky blue blocks.
+
+![The Jumpgate's and Aperture's wormholes going out and coming in](../imgs/GateRoomDirections.png)
+
+*The Jumpgate and Aperture show which way the wormhole goes. Left to right: the Jumpgate's yellow vortex going out and blue vortex coming in, then Aperture's blue portal going out and orange portal coming in. Rendered from the headless test harness.*
+
+They are drawn by the program in the Gate Room's own pixel style, after the look of those series and games; no art or textures are taken from them. The [Personal Dialer](../PersonalDialer/) and the [Dial Home Device](#dial-home-device) have the same six looks.
 
 ### Ori Supergate
 
@@ -283,11 +310,15 @@ The keys match the gate: 38 for a Milky Way gate, 35 for a Pegasus or Universe g
 
 The panel beside the DHD shows the gate, what it's doing, the address so far one chevron per line, and the address book's name for it ("To Abydos"). An incoming wormhole lights the caller's symbols, names the caller and locks the keys. If someone dials at the gate's own DHD block, or from another computer, the keys light up with it, and you can carry on from the screen.
 
-The arrows at the top of the panel change the look: **Milky Way** (sand-coloured keys, amber glow, red dome), **Pegasus** (slate, blue), **Universe** (dark, white), **Carter Addon Pack** (orange, blue dome), **Infinity** (pale blue-grey, lime), **LanteaCraft** (charcoal with pale carved symbols, amber light and an orange-red dome, after LanteaCraft's own DHD), **JSG** (a black DHD with orange light and a deep red dome), **SG Network** (dark stone, pale symbols, an orange dome, after SGCraft 2.x's DHD), **SG Network Pegasus** (the same with blue light and a blue dome) and **Replica** (after a 3D-printed DHD: slate keys with gold symbols that light up white, and a copper dome that glows warm white). It starts in the gate's own look (LanteaCraft's for LanteaCraft gates, JSG's for JSG Milky Way gates, SG Network for SGCraft 2.x gates) and remembers your choice.
+The arrows at the top of the panel change the look: **Milky Way** (sand-coloured keys, amber glow, red dome), **Pegasus** (slate, blue), **Universe** (dark, white), **Carter Addon Pack** (orange, blue dome), **Infinity** (pale blue-grey, lime), **LanteaCraft** (charcoal with pale carved symbols, amber light and an orange-red dome, after LanteaCraft's own DHD), **JSG** (a black DHD with orange light and a deep red dome), **SG Network** (dark stone, pale symbols, an orange dome, after SGCraft 2.x's DHD), **SG Network Pegasus** (the same with blue light and a blue dome), **Replica** (after a 3D-printed DHD: slate keys with gold symbols that light up white, and a copper dome that glows warm white), and six looks from other series and games, like the [Gate Room's](#looks-from-other-series-and-games): **LCARS** (black, periwinkle keys inside an orange rim, a peach dome), **Jumpgate** (grey steel, amber light, a yellow dome), **Aperture** (white keys with black symbols that light portal blue, an orange dome), **Black Mesa** (dark steel inside a hazard-yellow rim, orange light, a dome that glows green), **Hologram** (all in projected blue) and **Brick** (yellow key bricks with black prints on a grey base, and a red dome). It starts in the gate's own look (LanteaCraft's for LanteaCraft gates, JSG's for JSG Milky Way gates, SG Network for SGCraft 2.x gates) and remembers your choice.
 
 ![The JSG, SG Network and SG Network Pegasus looks](../imgs/DHDLooksMods.png)
 
 *The JSG, SG Network and SG Network Pegasus looks, each with four chevrons locked. Rendered from the headless test harness.*
+
+![The DHD's LCARS, Jumpgate, Aperture, Black Mesa, Hologram and Brick looks](../imgs/DHDCrossover.png)
+
+*The looks from other series and games, on a JSG gate. Top: LCARS, Jumpgate and Aperture with the six symbols of Abydos pressed. Bottom: Black Mesa with the wormhole open, the Hologram, and Brick with the wormhole open. Rendered from the headless test harness.*
 
 ### The cartouche
 
@@ -334,7 +365,7 @@ A round DHD needs a monitor at least 4 blocks wide and 3 high. Smaller monitors,
 
 When the wormhole opens to an address book entry with an [iris code](#iris-codes-and-the-gate-log), the DHD sends the code, as the Gate Room does. With a wireless or ender modem it is also a [GDO](#gdo) relay. It leaves checking incoming codes to the Gate Room.
 
-Settings at the top of `dhd.lua`: `interfaceName`, `textScale`, `look` (fix the look: `"milky_way"`, `"pegasus"`, `"universe"`, `"carter"`, `"infinity"`, `"lanteacraft"`, `"jsg"`, `"sgnet"`, `"sgnet_pegasus"` or `"replica"`), `sendCodes`, `gdoRelay`, `clicks` (key clicks on an attached speaker), and how long to wait for the gate.
+Settings at the top of `dhd.lua`: `interfaceName`, `textScale`, `look` (fix the look: `"milky_way"`, `"pegasus"`, `"universe"`, `"carter"`, `"infinity"`, `"lanteacraft"`, `"jsg"`, `"sgnet"`, `"sgnet_pegasus"`, `"replica"`, `"lcars"`, `"jumpgate"`, `"aperture"`, `"blackmesa"`, `"hologram"` or `"brick"`), `sendCodes`, `gdoRelay`, `clicks` (key clicks on an attached speaker), and how long to wait for the gate.
 
 What it can't do:
 

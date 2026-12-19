@@ -19,7 +19,7 @@
 --     gateroom term         draw on the computer screen
 --
 
-local VERSION = "1.0"
+local VERSION = "1.1"
 
 --
 -- CONFIGURATION
@@ -123,6 +123,12 @@ local call = nil -- the wormhole in progress: { name, address, start }
 local dial = { active = false, abort = false, entry = nil, address = nil, endedAt = -10, failed = false }
 local message = { text = "", color = colors.lightGray }
 local manual = ""
+-- the end of the typed address that fits in n characters, ".." in front when it is cut
+local function manualTail(n)
+    if #manual <= n then return manual end
+    if n < 3 then return manual:sub(#manual - math.max(n, 0) + 1) end
+    return ".." .. manual:sub(#manual - n + 3)
+end
 local rotating, rotation, lastRotationRead = false, 0, 0
 local running = true
 local speaker = peripheral.find("speaker")
@@ -227,7 +233,7 @@ local function chooseStyle()
     style = Styles.resolve(book:setting("gateroomStyle", "auto"), gate)
     Styles.apply(target, style)
     -- a style that draws the gate at another size needs the layout done again
-    local key = (style.gateScale or 1) .. "/" .. (style.gateLift or 0) .. "/" .. tostring(style.console)
+    local key = (style.gateScale or 1) .. "/" .. (style.gateLift or 0) .. "/" .. tostring(style.console) .. "/" .. tostring(style.lcars)
     if canvas and ringKey and key ~= ringKey then os.queueEvent("gateroom_relayout") end
     ringKey = key
     if canvas then paintBackground() end
@@ -251,6 +257,10 @@ local function layout()
     L.gw = W - L.pw
     L.gh = H - 1
     if L.pw == 0 then L.gh = H - 2 end
+    if style and style.lcars and L.pw > 0 then
+        -- the LCARS side bar takes five columns of the panel: give them back
+        L.pw = math.max(L.pw, math.min(L.pw + 5, W - 20))
+    end
     if style and style.console and L.pw > 0 then
         -- the console look: the panels down the left, a thin rule, the gate on the right
         L.px, L.gx, L.gw = 1, L.pw + 2, W - L.pw - 1
@@ -374,8 +384,50 @@ end
 -- Drawing
 ---------------------------------------------------------------------------
 
+-- the LCARS look: an orange elbow over the panel, the title, a lavender bar and the address
+local function drawLcarsHeader(t)
+    local flash = alarm.on and math.floor(t * 2) % 2 == 0
+    local bar1, bar2 = flash and colors.red or colors.orange, flash and colors.red or colors.purple
+    local title = " " .. (style.room or "STARGATE OPERATIONS") .. " "
+    local right = gate and (gate.localAddress and A.format(gate.localAddress) or (gate.typeName .. " gate")) or "NO INTERFACE"
+    local elbow = L.pw > 0 and L.pw or math.max(4, math.floor(W / 4))
+    ui:fill(1, 1, W, 1, colors.black)
+    ui:fill(1, 1, elbow, 1, bar1)
+    local x = elbow + 1
+    title = fit(title, W - x + 1)
+    ui:write(x, 1, title, flash and colors.white or colors.orange, colors.black)
+    x = x + #title
+    local rx = W - #right - 1
+    if rx - x >= 3 then
+        ui:fill(x, 1, rx - x - 1, 1, bar2)
+        ui:write(rx, 1, right, colors.yellow, colors.black)
+        ui:fill(W, 1, 1, 1, colors.lightGray)
+    elseif x <= W then
+        ui:fill(x, 1, W - x + 1, 1, bar2)
+    end
+end
+
+-- the LCARS side bar: the elbow coming down from the header, then numbered blocks
+local LCARS_BLOCKS = { colors.purple, colors.yellow, colors.lightGray, colors.orange, colors.purple, colors.lightGray }
+local function drawLcarsSide(x, y0, y1)
+    local flash = alarm.on and math.floor(os.clock() * 2) % 2 == 0
+    -- the elbow, with its rounded inner corner
+    local top = math.min(y1, y0 + 3)
+    ui:fill(x, y0, 4, top - y0 + 1, flash and colors.red or colors.orange)
+    ui:write(x + 4, y0, "\135", flash and colors.red or colors.orange, colors.black)
+    local y, n = top + 2, 1
+    while y <= y1 do
+        local h = math.min(y1 - y + 1, (n % 3 == 0) and 3 or 5)
+        local c = LCARS_BLOCKS[(n - 1) % #LCARS_BLOCKS + 1]
+        ui:fill(x, y, 4, h, c)
+        ui:write(x + 1, y + h - 1, string.format("%02d", (y * 37 + n * 11) % 100), colors.black, c)
+        y, n = y + h + 1, n + 1
+    end
+end
+
 local function drawHeader(t)
     local flash = alarm.on and math.floor(t * 2) % 2 == 0
+    if style.lcars then return drawLcarsHeader(t) end
     if style.console then
         -- an orange SGC badge on a black bar, the gate's address on the right
         local bg = flash and colors.red or colors.black
@@ -398,7 +450,7 @@ local function drawHeader(t)
         right = "no interface"
     end
     if #title + #right + 3 <= W then
-        ui:write(W - #right, 1, right, flash and colors.white or colors.orange, bg)
+        ui:write(W - #right, 1, right, flash and colors.white or style.accent or colors.orange, bg)
     end
 end
 
@@ -542,6 +594,11 @@ local function drawPanel(t)
     local x, w = L.px, L.pw
     local y = 2
     local bg = colors.black
+    local lcars = style.lcars
+    if lcars then
+        drawLcarsSide(x, 2, H)
+        x, w = x + 5, w - 5
+    end
     local function line(s, fg, b)
         ui:write(x, y, pad(" " .. s, w), fg or colors.white, b or bg)
         y = y + 1
@@ -550,8 +607,16 @@ local function drawPanel(t)
     local tall = H >= 30
     local console = style.console
     -- a bar between the parts of the panel: a titled blue bar on the console, a line otherwise
+    local ruleCount = 0
     local function rule(title)
-        if console then
+        ruleCount = ruleCount + 1
+        if lcars then
+            -- a bar in the next LCARS colour, its title in black at the right end
+            local c = ({ colors.purple, colors.yellow, colors.lightGray })[(ruleCount - 1) % 3 + 1]
+            ui:fill(x, y, w, 1, c)
+            local s = fit(title, w - 3)
+            ui:write(x + w - #s - 1, y, s, colors.black, c)
+        elseif console then
             ui:fill(x, y, w, 1, colors.blue)
             ui:write(x + 1, y, fit(title, w - 2), colors.white, colors.blue)
         else
@@ -681,22 +746,28 @@ local function drawPanel(t)
         ui:write(x, my, pad(" " .. l, w), message.color, bg)
         my = my + 1
     end
-    if manual ~= "" then ui:write(x, by - 1, pad(" > " .. manual .. "_", w), colors.orange, bg)
+    if manual ~= "" then ui:write(x, by - 1, pad(" > " .. manualTail(w - 4) .. "_", w), colors.orange, bg)
     else ui:write(x, by - 1, pad("", w), colors.white, bg) end
 
     -- the console's buttons are blue
     local dialFg, dialBg = colors.black, colors.orange
     local irisFg, irisBg = colors.black, gate and gate.hasIris and colors.lightGray or colors.gray
-    if console then
+    local closeFg, closeBg, styleFg, styleBg = colors.white, colors.red, colors.black, colors.lightGray
+    if lcars then
+        -- LCARS buttons: blocks of colour with black text
+        dialFg, dialBg = colors.black, colors.orange
+        irisFg, irisBg = colors.black, gate and gate.hasIris and colors.purple or colors.gray
+        closeFg, closeBg = colors.black, colors.red
+    elseif console then
         dialFg, dialBg = colors.white, colors.blue
         irisFg, irisBg = colors.white, gate and gate.hasIris and colors.blue or colors.gray
     end
     if tall then
         ui:fill(x, by, w, 5, bg)
         ui:bigButton(b1, by, bw, "DIAL", dialFg, dialBg, function() overlay = { page = 1 } book:reload() end)
-        ui:bigButton(b2, by, bw, dial.active and "ABORT" or "CLOSE", colors.white, colors.red, closeGate)
+        ui:bigButton(b2, by, bw, dial.active and "ABORT" or "CLOSE", closeFg, closeBg, closeGate)
         ui:bigButton(b1, by + 3, bw, "IRIS", irisFg, irisBg, toggleIris)
-        ui:bigButton(b2, by + 3, bw, "STYLE", colors.black, colors.lightGray, cycleStyle)
+        ui:bigButton(b2, by + 3, bw, "STYLE", styleFg, styleBg, cycleStyle)
     else
         -- short screens: two rows of buttons on the last two lines
         ui:fill(x, by, w, 2, bg)
@@ -705,9 +776,9 @@ local function drawPanel(t)
             ui:fill(b2, yy, bw, 1, b2c) ui:center(b2, yy, bw, l2, f2, b2c) ui:hit(b2, yy, b2 + bw - 1, yy, fn2)
         end
         row(by, "DIAL", dialFg, dialBg, function() overlay = { page = 1 } book:reload() end,
-            dial.active and "ABORT" or "CLOSE", colors.white, colors.red, closeGate)
+            dial.active and "ABORT" or "CLOSE", closeFg, closeBg, closeGate)
         row(by + 1, "IRIS", irisFg, irisBg, toggleIris,
-            "STYLE", colors.black, colors.lightGray, cycleStyle)
+            "STYLE", styleFg, styleBg, cycleStyle)
     end
 end
 
@@ -810,6 +881,7 @@ local function drawGate(t)
         openedAt = gate and gate.connected and gate.openedAt or nil,
         closingAt = gate and not gate.connected and gate.closingAt or nil,
         iris = gate and gate.iris,
+        incoming = gate and (gate.state == "INCOMING" or (gate.connected and not gate.outgoing)) or false,
     }
     if style.computer then clearEncodedSymbol() end
     ring:draw(style, view)
@@ -821,6 +893,7 @@ local function drawNative()
     if not monitor then return end
     native.setBackgroundColor(colors.black)
     native.clear()
+    local typed = manualTail(native.getSize() - 3)
     local lines = {
         { "Gate Room " .. VERSION .. " is running on " .. monitorName, colors.white },
         { "", colors.white },
@@ -831,7 +904,7 @@ local function drawNative()
             or { "  WLDQ-DQB-MT             SGCraft", colors.gray },
         { "  Crater, Virgo, Bootes.. JSG (names, commas)", colors.gray },
         { "", colors.white },
-        { "> " .. manual, colors.orange },
+        { "> " .. typed, colors.orange },
         { "", colors.white },
         { "Ctrl+X close gate   Ctrl+I iris   Ctrl+S style", colors.lightGray },
         { "Ctrl+D destinations   Ctrl+L log   Ctrl+Q quit", colors.lightGray },
@@ -844,7 +917,7 @@ local function drawNative()
         native.setTextColor(l[2])
         native.write(l[1])
     end
-    native.setCursorPos(3 + #manual, 9)
+    native.setCursorPos(3 + #typed, 9)
     native.setTextColor(colors.white)
     native.setCursorBlink(true)
 end
@@ -1056,7 +1129,8 @@ local function keyEvent(e, held)
         end
     elseif (e[1] == "char" or e[1] == "paste") and not ctrl then
         local s = tostring(e[2]):gsub("[^%w%s%-%+,]", "")
-        manual = (manual .. s):sub(1, 40)
+        -- room for a JSG address, which is symbol names: up to 114 characters with ", "
+        manual = (manual .. s):sub(1, 160)
     end
 end
 
