@@ -23,7 +23,7 @@
 -- of gatedial 1.0.
 --
 
-local VERSION = "2.2"
+local VERSION = "2.3"
 
 --
 -- CONFIGURATION
@@ -398,12 +398,12 @@ end
 --   bottom  the system status, and this gate's addresses or the settings
 local U = unicode.char
 local DB = { tl = U(0x2554), tr = U(0x2557), bl = U(0x255A), br = U(0x255D), h = U(0x2550), v = U(0x2551),
-    tabL = U(0x2561), tabR = U(0x255E), join = U(0x2562) }
-local SB = { tl = U(0x250C), tr = U(0x2510), bl = U(0x2514), br = U(0x2518), h = U(0x2500), v = U(0x2502), join = U(0x2524) }
+    tabL = U(0x2561), tabR = U(0x255E), join = U(0x2562), left = U(0x2560), right = U(0x2563), top = U(0x2566), bottom = U(0x2569) }
+local SB = { tl = U(0x250C), tr = U(0x2510), bl = U(0x2514), br = U(0x2518), h = U(0x2500), v = U(0x2502), join = U(0x2524), up = U(0x2534) }
 -- wire pieces by the directions they join: 1 up, 2 right, 4 down, 8 left
 local WIRE = { [1] = SB.v, [4] = SB.v, [5] = SB.v, [2] = SB.h, [8] = SB.h, [10] = SB.h, [3] = SB.bl, [9] = SB.br,
     [6] = SB.tl, [12] = SB.tr, [7] = U(0x251C), [13] = U(0x2524), [11] = U(0x2534), [14] = U(0x252C), [15] = U(0x253C) }
-local DELETE_MARK = U(0x00D7)
+local MOVE_UP, MOVE_DOWN, DELETE_MARK = U(0x21E7), U(0x21E9), U(0x00D7)
 
 local Dk -- sgc.dhd, loaded with the AGS screen: the symbols each kind of gate dials with
 local ags = {
@@ -413,21 +413,83 @@ local ags = {
     keys = nil,           -- sgc.dhd's keys for the gate: symbols, origin, lengths
     own = {},             -- this gate's addresses: { label, symbols or text, own }
     extras = {}, extrasAt = -99,
-    wires = {},
+    wires = {},           -- the cells of each chevron's wire
+    rim = nil,            -- the cells of the ring and its chevrons
 }
 
--- the gate as AGS draws it: a flat grey ring with round chevrons, the top one a triangle
+-- The colours of AGS. The canvas only shows the wormhole and the iris: the ring and its
+-- chevrons are drawn over it (see agsRim), so the horizon reaches a little under the ring.
 local AGS_STYLE = {
-    id = "ags", name = "AGS", shape = "dot", track = false, flat = true, chevronWidth = 1,
-    ring = { track = 0.74, rim = 0.74, horizon = 0.74 }, horizon = "swirl", master = colors.orange,
+    id = "ags", name = "AGS", shape = "light", track = false, chevronWidth = 1,
+    ring = { track = 0.79, rim = 0.79, horizon = 0.79 }, horizon = "swirl", master = colors.orange,
     palette = {
         [colors.black] = 0x000000, [colors.white] = 0xFFFFFF,
-        [colors.lightGray] = 0x8E8E8E, [colors.gray] = 0x505050, [colors.brown] = 0x666A72, [colors.pink] = 0xB7BCC5,
-        [colors.magenta] = 0x8A3812, [colors.orange] = 0xFF8A1E, [colors.yellow] = 0xFFD27A,
-        [colors.red] = 0xE0301E, [colors.lime] = 0x33DD33, [colors.green] = 0xA9AEB6, [colors.purple] = 0x5C6068,
+        [colors.lightGray] = 0x878787, -- marked text
+        [colors.gray] = 0x5A5A5A,      -- the ring
+        [colors.brown] = 0x1E1E1E,     -- wires that are not lit, buttons that can't be used
+        [colors.magenta] = 0x662400,   -- chevrons that are not lit
+        [colors.orange] = 0xFF8A1E, [colors.yellow] = 0xFFD27A, [colors.pink] = 0xB7BCC5,
+        [colors.red] = 0xE0301E, [colors.lime] = 0x00DB00, [colors.green] = 0xA9AEB6, [colors.purple] = 0x5C6068,
         [colors.blue] = 0x0B3C9E, [colors.cyan] = 0x1E73E8, [colors.lightBlue] = 0x7DB8FF,
     },
 }
+
+-- The ring is 60 x 30 cells, with its middle between two columns and two rows. It is drawn
+-- with braille characters, which OpenComputers' font fills in as 2 x 4 square pixels.
+local RIM = { x = 50, y = 8, w = 60, h = 30, outer = 59.9, inner = 45 }
+-- the middle of each round chevron, in those pixels from the middle of the ring
+local RIM_CHEVRONS = { { 31, -42 }, { 51, -14 }, { 47, 22 }, { -47, 22 }, { -51, -14 }, { -31, -42 }, { 21, 50 }, { -21, 50 } }
+local BRAILLE = { { 1, 8 }, { 2, 16 }, { 4, 32 }, { 64, 128 } } -- the dot at [row][column] of a cell
+local PART_NONE, PART_HOLE, PART_STONE = 0, 11, 10              -- and 1-9, a chevron
+
+local function rimPart(x, y)
+    local d = math.sqrt(x * x + y * y)
+    if d > RIM.outer then return PART_NONE end
+    if d < RIM.inner then return PART_HOLE end
+    -- the top chevron: a triangle pointing in, 12 pixels wide and 10 high
+    local depth = y + 58
+    if depth > 0 and depth < 10 and math.abs(x) < 6.3 - depth * 0.55 then return 9 end
+    for k, c in ipairs(RIM_CHEVRONS) do
+        local dx, dy = math.abs(x - c[1]), math.abs(y - c[2])
+        if dx < 5 and dy < 5 and dx + dy < 6.5 then return k end
+    end
+    return PART_STONE
+end
+
+-- The cells of the ring, worked out once: three lists, because a table for every cell or a
+-- canvas of all the pixels would take too much of an OpenComputers computer's memory.
+local function agsRim()
+    local at, char, parts = {}, {}, {}
+    for row = 0, RIM.h - 1 do
+        for col = 0, RIM.w - 1 do
+            local px, stone, other, light, chevron, outside = {}, 0, 0, 0, nil, PART_NONE
+            for py = 1, 4 do
+                for pxl = 1, 2 do
+                    local part = rimPart(col * 2 + pxl - 0.5 - RIM.w, row * 4 + py - 0.5 - RIM.h * 2)
+                    px[#px + 1] = part
+                    if part == PART_STONE then stone = stone + 1
+                    elseif part == PART_NONE or part == PART_HOLE then other, outside = other + 1, part
+                    else light, chevron = light + 1, part end
+                end
+            end
+            if other < 8 then
+                -- a cell shows two colours: the chevron or the ring, on what is behind it. A corner of
+                -- a chevron gives way where the edge of the ring takes up more of the cell.
+                if light < other then chevron = nil end
+                local fg = chevron or PART_STONE
+                local bg = (chevron and stone >= other) and PART_STONE or outside
+                local dots = 0
+                for i, part in ipairs(px) do
+                    if part == fg or (not chevron and part < PART_STONE and part > PART_NONE) then dots = dots + BRAILLE[math.floor((i - 1) / 2) + 1][(i - 1) % 2 + 1] end
+                end
+                at[#at + 1] = (RIM.y + row) * 256 + RIM.x + col
+                char[#char + 1] = U(0x2800 + dots)
+                parts[#parts + 1] = fg * 16 + bg
+            end
+        end
+    end
+    ags.rim = { at = at, char = char, parts = parts }
+end
 
 -- direction masks without Lua 5.3's bit operators (OpenComputers can run Lua 5.2)
 local function hasBit(mask, bit) return math.floor(mask / bit) % 2 == 1 end
@@ -438,40 +500,23 @@ local function orMask(a, b)
     return a
 end
 
--- The wires: chevron k runs to line k of the address box, the top chevron to the Origin
--- button. The ones on the right go across to the box, the two at the bottom drop below the
--- gate first, and the ones on the left go round under it; each has its own lane beside the
--- box, so only the wires of chevrons 7 and 8 cross any others.
+-- The wires: a bracket beside each chevron, and a line from it to the chevron's place in the
+-- address box. The ones on the right go across to the box, the ones on the left go round under
+-- the gate, and the two at the bottom drop below those. Each has its own column beside the box.
+-- bracket: the cells it spans, and the side its ends point to; path: corners, from the bracket on
+local WIRES = {
+    { bracket = { 93, 8, 97, 8 }, ends = 4, path = { 95, 8, 95, 7, 124, 7 } },
+    { bracket = { 110, 18, 110, 20 }, ends = 8, path = { 110, 19, 112, 19, 112, 8, 124, 8 } },
+    { bracket = { 109, 27, 109, 29 }, ends = 8, path = { 109, 28, 114, 28, 114, 9, 124, 9 } },
+    { bracket = { 50, 27, 50, 29 }, ends = 2, path = { 50, 28, 48, 28, 48, 39, 116, 39, 116, 10, 124, 10 } },
+    { bracket = { 49, 18, 49, 20 }, ends = 2, path = { 49, 19, 46, 19, 46, 40, 118, 40, 118, 11, 124, 11 } },
+    { bracket = { 62, 8, 66, 8 }, ends = 4, path = { 64, 8, 64, 7, 44, 7, 44, 41, 120, 41, 120, 12, 124, 12 } },
+    { bracket = { 88, 38, 92, 38 }, ends = 1, path = { 90, 38, 90, 42, 122, 42, 122, 13, 124, 13 } },
+    { bracket = { 67, 38, 71, 38 }, ends = 1, path = { 69, 38, 69, 43, 124, 43, 124, 14 } },
+    { bracket = { 76, 7, 83, 7 }, ends = 4, path = {} },
+}
+
 local function agsWires()
-    local cx, cy, R = L.ringCX, L.ringCY, L.ringR
-    local function cell(X, Y) return L.picX + math.floor(X), L.picY + math.floor(Y / 2) end
-    local function exit(k)
-        local a = math.rad(Ring.CHEVRON_ANGLES[k])
-        return cell(cx + math.sin(a) * (R + 1.5), cy - math.cos(a) * (R + 1.5))
-    end
-    local LANE = { [1] = 1, [2] = 2, [3] = 3, [7] = 4, [8] = 5, [4] = 6, [5] = 7, [6] = 8 }
-    local function lane(k) return L.ax - 10 + LANE[k] end
-    local function slot(k) return L.ay + k end
-    local leftCol = cell(cx - R - 1, cy)
-    local _, below = cell(cx, cy + R + 2)
-    local bottom = L.buttonY - 1
-    local paths = {}
-    for _, k in ipairs({ 1, 2, 3 }) do
-        local x, y = exit(k)
-        paths[k] = { { x, y }, { lane(k), y }, { lane(k), slot(k) }, { L.ax - 1, slot(k) } }
-    end
-    for n, k in ipairs({ 7, 8 }) do
-        local x, y = exit(k)
-        local by = math.min(bottom, below + n - 1)
-        paths[k] = { { x, y }, { x, by }, { lane(k), by }, { lane(k), slot(k) }, { L.ax - 1, slot(k) } }
-    end
-    for n, k in ipairs({ 4, 5, 6 }) do
-        local x, y = exit(k)
-        local ox, by = leftCol - 1 - n, math.min(bottom, below + 1 + n)
-        paths[k] = { { x, y }, { ox, y }, { ox, by }, { lane(k), by }, { lane(k), slot(k) }, { L.ax - 1, slot(k) } }
-    end
-    local x, y = exit(9)
-    paths[9] = { { x, y }, { x, 2 }, { L.gx - 1, 2 } }
     -- every cell a wire passes: wires[y][x] = { [k] = directions }
     local cells = {}
     local function mark(x, y, k, bit)
@@ -480,22 +525,33 @@ local function agsWires()
         cells[y][x] = c
         c[k] = orMask(c[k] or 0, bit)
     end
-    for k, path in pairs(paths) do
-        for i = 1, #path - 1 do
-            local x1, y1, x2, y2 = path[i][1], path[i][2], path[i + 1][1], path[i + 1][2]
-            local dx = x2 > x1 and 1 or (x2 < x1 and -1 or 0)
-            local dy = y2 > y1 and 1 or (y2 < y1 and -1 or 0)
-            local fwd = dx == 1 and 2 or (dx == -1 and 8 or (dy == 1 and 4 or 1))
-            local back = dx == 1 and 8 or (dx == -1 and 2 or (dy == 1 and 1 or 4))
-            local px, py = x1, y1
-            while px ~= x2 or py ~= y2 do
-                mark(px, py, k, fwd)
-                px, py = px + dx, py + dy
-                mark(px, py, k, back)
-            end
+    local function line(k, x1, y1, x2, y2)
+        local dx = x2 > x1 and 1 or (x2 < x1 and -1 or 0)
+        local dy = y2 > y1 and 1 or (y2 < y1 and -1 or 0)
+        local fwd = dx == 1 and 2 or (dx == -1 and 8 or (dy == 1 and 4 or 1))
+        local back = dx == 1 and 8 or (dx == -1 and 2 or (dy == 1 and 1 or 4))
+        while x1 ~= x2 or y1 ~= y2 do
+            mark(x1, y1, k, fwd)
+            x1, y1 = x1 + dx, y1 + dy
+            mark(x1, y1, k, back)
         end
     end
+    for k, wire in ipairs(WIRES) do
+        local b, p = wire.bracket, wire.path
+        line(k, b[1], b[2], b[3], b[4])
+        mark(b[1], b[2], k, wire.ends)
+        mark(b[3], b[4], k, wire.ends)
+        for i = 1, #p - 3, 2 do line(k, p[i], p[i + 1], p[i + 2], p[i + 3]) end
+    end
     ags.wires = cells
+end
+
+-- the thick wire from the top chevron to Origin
+local THICK = { h = U(0x2836), left = U(0x28B8), right = U(0x2847), cornerL = U(0x28B0), cornerR = U(0x2876) }
+
+local function drawOriginWire(c)
+    text(79, 3, THICK.cornerL .. THICK.cornerR .. THICK.h:rep(L.gx - 81), c)
+    for y = 4, 6 do text(79, y, THICK.left .. THICK.right, c) end
 end
 
 -- this gate's addresses: JSG gives one for each kind of symbols
@@ -532,32 +588,27 @@ local function agsGate()
     ags.extrasAt = -99
 end
 
+-- laid out on the 160 x 50 cells of a tier 3 screen, cell for cell like AGS
 local function layoutAGS()
     L.mode = "ags"
     -- left
-    L.lx, L.ly, L.lw, L.lh = 2, 1, 37, H - 11
+    L.lx, L.ly, L.lw, L.lh = 1, 2, 39, 39
     L.listY, L.listH = L.ly + 1, L.lh - 2
     L.logRows = L.listH
-    L.buttonY = L.ly + L.lh
-    -- bottom
-    L.statusX, L.statusY, L.statusW, L.statusH = 2, H - 7, 43, 7
-    L.infoX, L.infoY = L.statusX + L.statusW + 1, H - 7
-    L.infoW, L.infoH = W - L.infoX, 7
-    L.messageY = H
-    -- right: the symbols, and the address box beside them
-    L.gw = 19
-    L.gx = W - L.gw
-    L.glyphY, L.glyphH = 4, H - 11
-    L.ax, L.aw, L.ay, L.ah = L.gx - 19, 18, 6, 11
-    -- the gate
-    L.picX, L.picY = L.lx + L.lw + 1, 4
-    L.picW, L.picH = L.ax - 1 - L.picX, L.buttonY - L.picY
+    L.buttonY = 41
+    -- bottom: the two boxes share a side
+    L.statusX, L.statusY, L.statusW, L.statusH = 1, 44, 46, 6
+    L.infoX, L.infoY, L.infoW, L.infoH = 46, 44, 115, 6
+    L.messageY = 50
+    -- right: Origin and the symbols, and the address box beside them
+    L.gx, L.gy, L.gw, L.gh = 143, 2, 18, 41
+    L.ax, L.ay, L.aw = 125, 6, 18
+    -- the wormhole and the iris, inside the ring
+    L.picX, L.picY, L.picW, L.picH = RIM.x, RIM.y, RIM.w, RIM.h
     L.picture = true
     canvas = Pixels.newHalf(L.picW, L.picH, colors.black)
-    -- as big as leaves five rows under it for the wires, above the buttons
-    L.ringR = math.min(math.floor(canvas.w * 0.38), L.buttonY - 7 - L.picY)
-    L.ringCX, L.ringCY = canvas.w / 2, L.ringR + 2
-    ring = Ring.new(canvas, L.ringCX, L.ringCY, L.ringR)
+    ring = Ring.new(canvas, canvas.w / 2, canvas.h / 2, canvas.w / 2)
+    agsRim()
     agsWires()
     if not Dk then
         local ok, m = pcall(require, "sgc.dhd")
@@ -570,7 +621,13 @@ local function layoutAGS()
 end
 
 local function layout()
-    if CONFIG.screen == "ags" and paletteColors and W >= 150 and H >= 45 then return layoutAGS() end
+    if CONFIG.screen == "ags" and paletteColors and W >= 160 and H >= 50 then
+        if W ~= 160 or H ~= 50 then
+            W, H = 160, 50
+            gpu.setResolution(W, H)
+        end
+        return layoutAGS()
+    end
     if CONFIG.screen ~= "classic" and paletteColors and W >= 80 and H >= 25 then return layoutConsole() end
     L.mode = "classic"
     buffered = false
@@ -1439,23 +1496,23 @@ end
 local function dtab(x, y, s, active, fn, fg, bg)
     local n = unicode.len(s)
     text(x, y, DB.tabL, colors.white)
-    text(x + 1, y, s, fg or colors.white, bg or (active and colors.gray or colors.black))
+    text(x + 1, y, s, fg or colors.white, bg or (active and colors.lightGray or colors.black))
     text(x + 1 + n, y, DB.tabR, colors.white)
     if fn then hit(x + 1, y, x + n, y, fn) end
     return x + n + 2
 end
 
--- a button in a box of single lines; returns the column after it
-local function agsButton(x, y, s, enabled, fn, fg, bg)
-    local w = unicode.len(s) + 4
-    local c = enabled and colors.white or colors.gray
-    text(x, y, SB.tl .. SB.h:rep(w - 2) .. SB.tr, c)
-    text(x, y + 1, SB.v, c)
-    text(x + 1, y + 1, " " .. s .. " ", enabled and (fg or colors.white) or colors.gray, enabled and bg or colors.black)
-    text(x + w - 1, y + 1, SB.v, c)
-    text(x, y + 2, SB.bl .. SB.h:rep(w - 2) .. SB.br, c)
-    if enabled and fn then hit(x, y, x + w - 1, y + 2, fn) end
-    return x + w + 1
+-- a button in a box of single lines, pad spaces either side of its text; returns the column
+-- for the next one
+local function agsButton(x, y, s, enabled, fn, pad)
+    s = (" "):rep(pad or 0) .. s .. (" "):rep(pad or 0)
+    local n = unicode.len(s)
+    local c = enabled and colors.white or colors.brown
+    text(x, y, SB.tl .. SB.h:rep(n) .. SB.tr, c)
+    text(x, y + 1, SB.v .. s .. SB.v, c)
+    text(x, y + 2, SB.bl .. SB.h:rep(n) .. SB.br, c)
+    if enabled and fn then hit(x, y, x + n + 1, y + 2, fn) end
+    return x + n + 3
 end
 
 -- the address in the box beside the gate, how many of its chevrons have locked, and what it is:
@@ -1558,35 +1615,45 @@ local function wireLit(k, lit, total)
     return k < total and k <= lit
 end
 
+-- the ring over the wormhole, its chevrons lit as they lock
+local function drawRim()
+    local _, total, lit = chevronPlan()
+    local color = { [PART_STONE] = colors.gray, [PART_NONE] = colors.black }
+    for k = 1, 9 do color[k] = wireLit(k, lit, total) and colors.orange or colors.magenta end
+    local at, char, parts = ags.rim.at, ags.rim.char, ags.rim.parts
+    for i = 1, #at do
+        local x, y = at[i] % 256, math.floor(at[i] / 256)
+        local row = back[y]
+        row.c[x], row.f[x] = char[i], color[math.floor(parts[i] / 16)]
+        local behind = parts[i] % 16
+        -- along the inside of the ring, the wormhole or the iris stays behind it
+        if behind ~= PART_HOLE then row.b[x] = color[behind] end
+    end
+end
+
 -- the wires go where the gate leaves the screen empty
 local function drawWires()
     local _, total, lit = chevronPlan()
     local litWire = {}
     for k = 1, 9 do litWire[k] = wireLit(k, lit, total) end
     for y, row in pairs(ags.wires) do
-        local brow = back[y]
-        if brow then
-            for x, c in pairs(row) do
-                if brow.c[x] == " " and brow.b[x] == colors.black then
-                    local all, on, anyOn, anyOff = 0, 0, false, false
-                    for k, m in pairs(c) do
-                        all = orMask(all, m)
-                        if litWire[k] then on, anyOn = orMask(on, m), true else anyOff = true end
-                    end
-                    -- where a lit wire crosses a dark one, the lit one is drawn on top
-                    local mask = (anyOn and anyOff) and on or all
-                    bufText(x, y, WIRE[mask] or SB.h, anyOn and colors.orange or colors.gray, colors.black)
-                end
+        for x, c in pairs(row) do
+            -- where wires cross, a lit one is on top, then the one that goes lowest
+            local top
+            for k in pairs(c) do
+                if not top or (litWire[k] and not litWire[top]) or (litWire[k] == litWire[top] and k > top) then top = k end
             end
+            bufText(x, y, WIRE[c[top]] or SB.h, litWire[top] and colors.orange or colors.brown, colors.black)
         end
     end
+    drawOriginWire(litWire[9] and colors.orange or colors.brown)
 end
 
 local function drawEntries()
     local x, y, w, h = L.lx, L.ly, L.lw, L.lh
     dbox(x, y, w, h, colors.white)
     dtab(x + 1, y, "Gate Entries", view ~= "log", function() view = "list" full = true end)
-    dtab(x + w - 11, y, "History", view == "log", function() view = "log" full = true end)
+    dtab(x + w - 10, y, "History", view == "log", function() view = "log" full = true end)
     if view == "log" then
         local per = L.listH
         local pages = math.max(1, math.ceil(#log.entries / per))
@@ -1613,29 +1680,26 @@ local function drawEntries()
     if sel <= scroll then scroll = sel - 1 end
     if sel > scroll + L.listH then scroll = sel - L.listH end
     scroll = math.max(0, math.min(scroll, math.max(0, #list - L.listH)))
-    local nameW = w - 13
+    local nameW = w - 10
     for row = 1, L.listH do
         local i = scroll + row
         local e = list[i]
         local yy = y + row
         if e then
             local selected = i == sel and not ags.draft
-            local fg = e.last == "fail" and colors.red or (e.address and colors.white or colors.lightGray)
-            text(x + 1, yy, fit(" " .. e.name, nameW), fg, selected and colors.gray or colors.black)
+            local fg = e.last == "fail" and colors.red or ((e.address or selected) and colors.white or colors.lightGray)
+            local bg = selected and colors.lightGray or colors.black
+            text(x + 2, yy, fit(e.name, e.idc and nameW - 4 or nameW), fg, bg)
+            if e.idc then text(x + nameW - 2, yy, " IDC", selected and colors.white or colors.cyan, bg) end
             if i == sel and ags.draft then text(x + 1, yy, ">", colors.lightGray) end
-            if e.idc then text(x + w - 11, yy, "IDC", colors.cyan) end
             local ix = x + w - 7
-            if i > 1 then
-                text(ix, yy, UP, colors.lightGray)
-                hit(ix, yy, ix, yy, function() moveEntry(i, -1) end)
-            end
-            if i < #list then
-                text(ix + 2, yy, DOWN, colors.lightGray)
-                hit(ix + 2, yy, ix + 2, yy, function() moveEntry(i, 1) end)
-            end
-            text(ix + 4, yy, DELETE_MARK, colors.red)
+            text(ix, yy, MOVE_UP, i > 1 and colors.white or colors.brown)
+            if i > 1 then hit(ix, yy, ix, yy, function() moveEntry(i, -1) end) end
+            text(ix + 2, yy, MOVE_DOWN, i < #list and colors.white or colors.brown)
+            if i < #list then hit(ix + 2, yy, ix + 2, yy, function() moveEntry(i, 1) end) end
+            text(ix + 4, yy, DELETE_MARK, colors.white)
             hit(ix + 4, yy, ix + 4, yy, function() deleteEntry(e) end)
-            hit(x + 1, yy, x + nameW, yy, function()
+            hit(x + 1, yy, x + nameW + 1, yy, function()
                 local now = computer.uptime()
                 if lastTap.row == i and now - lastTap.t < 1.5 and not ags.draft then startDial(e) end
                 agsSelect(i)
@@ -1664,31 +1728,32 @@ local function drawAGSButtons()
     local list = entries()
     local symbols, _, from = agsAddress()
     local canDial = gate and not busy and #symbols > 0 and (from == "draft" or from == "entry") or false
-    bx = agsButton(L.picX + 1, 2, "Dial", canDial, agsDial)
+    bx = agsButton(41, 2, "Dial", canDial, agsDial, 2)
     bx = agsButton(bx, 2, "Add Entry", true, agsNew)
     agsButton(bx, 2, "Edit Entry", list[sel] ~= nil, function() editEntry(list[sel]) end)
 end
 
 local function drawAddressBox()
-    local x, y, w, h = L.ax, L.ay, L.aw, L.ah
     local symbols, lit, from = agsAddress()
-    local e = entries()[sel]
-    local title = from == "dial" and "Dialing" or from == "draft" and "By hand"
-        or from == "remote" and (gate.outgoing and "Connected" or "Incoming") or (e and e.name) or ""
-    dbox(x, y, w, h, colors.white)
-    if title ~= "" then dtab(x + 1, y, fit(title, math.min(unicode.len(title), w - 4)), false) end
-    for k = 1, 8 do text(x, y + k, DB.join, colors.white) end
-    for i = 1, h - 2 do
+    -- a line for each chevron on a wire; SGCraft and LanteaCraft addresses can have a ninth letter
+    local rows = math.max(8, #symbols)
+    local x, y, w = L.ax, L.ay, L.aw
+    text(x, y, SB.tl .. SB.h:rep(w - 2) .. SB.tr, colors.white)
+    text(x, y + rows + 1, SB.bl .. SB.h:rep(w - 2) .. SB.br, colors.white)
+    for i = 1, rows do
+        text(x, y + i, i <= 8 and SB.join or SB.v, colors.white)
+        text(x + w - 1, y + i, SB.v, colors.white)
         local s = symbols[i]
-        if s ~= nil then
-            text(x + 1, y + i, centered(tostring(s), w - 2), i <= lit and colors.orange or colors.white)
-        end
+        if s ~= nil then text(x + 1, y + i, centered(tostring(s), w - 2), i <= lit and colors.orange or colors.white) end
     end
+    -- the line that joins it to the symbols
+    text(x + 8, y - 1, SB.tl .. SB.h:rep(L.gx - x - 9), colors.white)
+    text(x + 8, y, SB.up, colors.white)
     if #symbols == 0 then
         local hint = from == "remote" and "unknown gate" or (from == "draft" and "pick symbols" or "no address")
-        text(x + 1, y + 1, centered(hint, w - 2), colors.gray)
+        text(x + 1, y + 1, centered(hint, w - 2), colors.lightGray)
     end
-    agsButton(x + math.floor((w - 9) / 2), y + h + 1, "Reset", from == "draft" or from == "entry", agsReset)
+    agsButton(x + 5, y + rows + 2, "Reset", from == "draft" or from == "entry", agsReset)
 end
 
 local function drawGlyphs()
@@ -1697,21 +1762,20 @@ local function drawGlyphs()
     local originLit = (from == "dial" or from == "remote") and #symbols > 0 and lit > #symbols
     local label = (keys and keys.origin ~= nil) and "Origin" or "Engage"
     local busy = gate and (gate.state ~= "IDLE" or dial.active)
+    local x, y, w = L.gx, L.gy, L.gw
+    dbox(x, y, w, L.gh, colors.white)
+    text(x, y + 2, DB.left .. DB.h:rep(w - 2) .. DB.right, colors.white)
+    text(x, L.ay - 1, DB.join, colors.white)
     -- the point of origin ends the address: tapping it dials what the box shows
-    local x, w = L.gx, L.gw
-    local c = (gate and not busy) and colors.white or colors.gray
-    text(x, 1, SB.tl .. SB.h:rep(w - 2) .. SB.tr, c)
-    text(x, 2, SB.join, c)
-    text(x + 1, 2, centered(label, w - 2), originLit and colors.black or c, originLit and colors.orange or colors.black)
-    text(x + w - 1, 2, SB.v, c)
-    text(x, 3, SB.bl .. SB.h:rep(w - 2) .. SB.br, c)
-    if gate and not busy then hit(x, 1, x + w - 1, 3, agsDial) end
-    dbox(x, L.glyphY, w, L.glyphH, colors.white)
+    text(x + 1, y + 1, centered(label, w - 2), originLit and colors.black or ((gate and not busy) and colors.white or colors.lightGray),
+        originLit and colors.orange or colors.black)
+    if gate and not busy then hit(x, y, x + w - 1, y + 2, agsDial) end
+    local top = y + 3
     if not (gate and keys) or #keys.symbols == 0 then
-        text(x + 1, L.glyphY + 1, centered(gate and "no symbols" or "no stargate", w - 2), colors.gray)
+        text(x + 1, top, centered(gate and "no symbols" or "no stargate", w - 2), colors.lightGray)
         return
     end
-    local rows = L.glyphH - 2
+    local rows = L.gh - 4
     local list = keys.symbols
     local cols = #list > rows and 2 or 1
     local colW = math.floor((w - 2) / cols)
@@ -1724,13 +1788,13 @@ local function drawGlyphs()
     end
     for i, s in ipairs(list) do
         local cx = x + 1 + math.floor((i - 1) / rows) * colW
-        local cy = L.glyphY + 1 + (i - 1) % rows
+        local cy = top + (i - 1) % rows
         local name = tostring(s)
         local key = name:lower()
         local n = math.min(unicode.len(name), colW)
         local fg, bg = colors.white, colors.black
         if locked[key] then fg, bg = colors.black, colors.orange
-        elseif inAddress[key] then bg = colors.gray end
+        elseif inAddress[key] then bg = colors.lightGray end
         text(cx + math.floor((colW - n) / 2), cy, unicode.sub(name, 1, n), fg, bg)
         hit(cx, cy, cx + colW - 1, cy, function() agsPick(s) end)
     end
@@ -1759,10 +1823,10 @@ local function drawSystemStatus()
     if ir == "OPEN" then irFg, irBg = colors.white, colors.black end
     ir = ir == "NO IRIS" and ir or ("IRIS " .. ir)
     -- the title makes room for long badges such as INCOMING WORMHOLE
-    local title = unicode.len(st) + unicode.len(ir) + 19 <= w - 2 and "System Status" or "Status"
-    local tx = dtab(x + 1, y, title, true)
+    local title = unicode.len(st) + unicode.len(ir) + 21 <= w - 2 and "System Status" or "Status"
+    local tx = dtab(x + 1, y, title, false)
     tx = dtab(tx, y, st, false, nil, stFg, stBg)
-    dtab(tx, y, ir, false, gate and gate.hasIris and toggleIris or nil, irFg, irBg)
+    dtab(tx, y, " " .. ir .. " ", false, gate and gate.hasIris and toggleIris or nil, irFg, irBg)
     local lines = {}
     if gate then
         if type(gate.energy) == "number" then
@@ -1785,7 +1849,6 @@ local function drawSystemStatus()
     if total and total > 0 then
         lines[#lines + 1] = { "Computer Memory Remaining: " .. math.floor(computer.freeMemory() / total * 100 + 0.5) .. "%" }
     end
-    lines[#lines + 1] = { gateLine() }
     for i = 1, math.min(#lines, h - 2) do
         local line = lines[i]
         text(x + 2, y + i, fit(line[1], w - 3), line[2] or colors.white)
@@ -1804,6 +1867,8 @@ end
 local function drawInfo()
     local x, y, w, h = L.infoX, L.infoY, L.infoW, L.infoH
     dbox(x, y, w, h, colors.white)
+    text(x, y, DB.top, colors.white)
+    text(x, y + h - 1, DB.bottom, colors.white)
     local tx = dtab(x + 1, y, "This Stargate's Addresses", ags.info == "addresses", function() ags.info = "addresses" end)
     dtab(tx, y, "Settings", ags.info == "settings", function() ags.info = "settings" end)
     if ags.info == "settings" then
@@ -1813,7 +1878,6 @@ local function drawInfo()
         gdoLine(x + 2, y + 2, w - 4, "GDO in ", gdo.incoming)
         gdoLine(x + 2, y + 3, w - 4, "GDO out", gdo.outgoing)
         text(x + 2, y + 4, fit(trustedCount .. " trusted iris codes. In the shell: idc add <code> <name> trusts one, idc lists them", w - 4), colors.lightGray)
-        text(x + 2, y + 5, fit("gatedial " .. VERSION .. " - set screen in gatedial.lua: \"ags\", \"console\" or \"classic\"", w - 4), colors.gray)
         return
     end
     local row = y + 1
@@ -1825,8 +1889,8 @@ local function drawInfo()
             for i, v in ipairs(a.symbols) do names[i] = tostring(v) end
             s = "[" .. table.concat(names, " - ") .. "]"
         end
-        text(x + 2, row, fit(a.label, 10), a.own and colors.orange or colors.lightGray)
-        text(x + 13, row, fit(s, w - 15), colors.white)
+        text(x + 2, row, fit(a.label, 9), colors.white)
+        text(x + 12, row, fit(s, w - 14), colors.white)
         row = row + 1
     end
     if #ags.own == 0 then text(x + 2, row, gate and "This gate's address is not known" or "No stargate connected", colors.lightGray) end
@@ -1835,8 +1899,8 @@ local function drawInfo()
     if remote then
         local who = book:describe(remote)
         local s = who ~= A.format(remote) and (who .. "  [" .. A.format(remote) .. "]") or ("[" .. who .. "]")
-        text(x + 2, y + h - 2, fit("Other side", 10), colors.lightGray)
-        text(x + 13, y + h - 2, fit(s, w - 15), colors.white)
+        text(x + 2, y + h - 2, fit("Far side", 9), colors.lightGray)
+        text(x + 12, y + h - 2, fit(s, w - 14), colors.white)
     end
 end
 
@@ -1864,16 +1928,16 @@ local HELP = {
 }
 
 local function drawHelp()
-    local x, y = L.picX + 2, 6
-    local w, h = L.picW - 3, #HELP + 2
+    local x, y, w, h = 45, 11, 76, #HELP + 2
     fill(x, y, w, h, colors.black)
     dbox(x, y, w, h, colors.white)
     for i, line in ipairs(HELP) do text(x + 2, y + i, fit(line[1], w - 4), line[2] or colors.white) end
 end
 
 local function drawAGS()
-    if gate then drawPicture()
-    else text(L.picX + 2, L.picY + math.floor(L.picH / 2), centered("No stargate connected", L.picW - 4), colors.red) end
+    drawPicture()
+    drawRim()
+    if not gate then text(68, 22, "No stargate connected", colors.red) end
     drawWires()
     if ags.help then drawHelp() end
     drawEntries()
@@ -1882,9 +1946,14 @@ local function drawAGS()
     drawGlyphs()
     drawSystemStatus()
     drawInfo()
-    local ver = "gatedial " .. VERSION
-    text(2, L.messageY, fit(message.text, W - 4 - unicode.len(ver)), message.color)
-    text(W - unicode.len(ver), L.messageY, ver, colors.gray)
+    -- the bottom line: the last message, and what the gate is doing
+    text(2, L.messageY, fit(message.text, W - 2), message.color)
+    if gate and (gate.state ~= "IDLE" or dial.active) then
+        local s, c = gateLine()
+        -- without a name in the address book an address can be too long to fit beside the message
+        if unicode.len(message.text) + unicode.len(s) + 5 > W then s = gate.connected and mmss(gate:openSeconds()) or "" end
+        text(W - unicode.len(s) - 1, L.messageY, " " .. s, c)
+    end
     if ags.help then hit(1, 1, W, H - 1, function() ags.help = false end) end
 end
 
