@@ -372,8 +372,10 @@ function Ring:zonesFor(style)
             z = style.track and Z_TRACK or Z_STONE
         elseif d <= 1 then
             z = Z_STONE
-            -- shading: outer edge, inner edge and the seams between chevrons
-            if d > 1 - 1.2 * px or d < trackR + 1.0 * px then
+            -- shading: outer edge, inner edge and the seams between chevrons (none on a flat ring)
+            if style.flat then
+                z = Z_STONE
+            elseif d > 1 - 1.2 * px or d < trackR + 1.0 * px then
                 z = Z_SHADE
             else
                 -- ribbed stone (Aunis) has a seam every few degrees, not only between chevrons
@@ -415,7 +417,24 @@ function Ring:zonesFor(style)
             end
         end
         -- chevrons
-        if d >= r0 and d <= r1 then
+        if style.shape == "dot" then
+            -- round lights set into the stone, and a triangle at the top pointing in
+            if d >= rimR and d <= 1 then
+                local slot = floor(a / 40 + 0.5) % 9
+                local diff = a - slot * 40
+                if diff > 180 then diff = diff - 360 end
+                local u = abs(rad(diff) * d * R)            -- across the ring, in pixels
+                local v = abs(d - (rimR + 1) / 2) * R        -- along the radius, in pixels
+                local r = (1 - rimR) * R * 0.36
+                local k = POSITION_OF_ANGLE[slot]
+                if slot == 0 then
+                    local depth = (1 - d) / (1 - rimR)       -- 0 at the outer edge, 1 at the rim
+                    if depth <= 0.8 and u <= r * 1.35 * (1 - depth / 0.8) + 0.5 then z = 20 + k end
+                elseif u <= r and v <= r and u + v <= r * 1.42 then
+                    z = 20 + k
+                end
+            end
+        elseif d >= r0 and d <= r1 then
             local slot = floor(a / 40 + 0.5) % 9
             local diff = abs(a - slot * 40)
             if diff > 180 then diff = 360 - diff end

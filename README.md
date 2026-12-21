@@ -60,6 +60,7 @@
  - The dialer for OpenComputers (OpenOS): SGCraft (Greg's original and 2.x), Just Stargate Mod for 1.12.2 and LanteaCraft
  - Just Stargate Mod on 1.20.1 too, with OpenComputers CE: an Adapter against the gate's base, and CC: Tweaked installed alongside (tried in a test harness so far, not yet in a game)
  - A gate room console on tier 2 and 3 screens: address book, big Dial, Close Gate and Iris buttons, switches for the automatic iris and the alarm, a GDO panel for iris codes, and the gate with a box for each chevron
+ - An AGS screen on tier 3, laid out like Auspex Gate Systems: the gate wired to its address, and the gate's symbols to dial an address by hand (tried in a test harness so far, not yet in a game)
  - Address book, dialing, iris, gate picture on a tier 3 screen, touch or keys
  - Iris codes and the gate log, through JSG's own GDO on JSG 1.12.2 gates
  - Shares its address book, iris codes and gate log files with the ComputerCraft programs
