@@ -17,6 +17,14 @@ On a tier 2 or tier 3 screen, gatedial 2.0 opens on the **console**: a control s
 
 *The console on a JSG 1.12.2 Milky Way gate. Top: a tier 3 screen (160x50) with the wormhole open to Abydos and the iris code sent. Bottom, left to right: dialing Abydos; another gate dialed in, the automatic iris closed, and code 9999 was rejected; a tier 2 screen (80x25) dialing Chulak. These screens were rendered from a headless OpenOS test harness with a simulated gate, not captured in-game.*
 
+gatedial 2.2 adds the **AGS screen**: set `screen = "ags"` (see [Settings](#settings)). It is laid out like Auspex Gate Systems, the OpenComputers dialer for JSG 1.12.2. The address book is on the left. The gate is in the middle, with a wire from each chevron to its symbol. The gate's symbols are on the right, so you can dial an address by hand. It needs a tier 3 screen and graphics card.
+
+![The AGS screen on a tier 3 screen](../imgs/OpenComputersAGS.png)
+
+![The AGS screen while dialing, with symbols picked by hand, and with a wormhole coming in](../imgs/OpenComputersAGSStates.png)
+
+*The AGS screen on a JSG 1.12.2 Milky Way gate, on a tier 3 screen (160x50). Top: the wormhole open to Abydos, with the iris code sent. Bottom, left to right: dialing Abydos, with two chevrons locked; four symbols picked by hand; another gate dialed in and sent the code 1234, which this computer doesn't trust (the automatic iris was off, so the iris stayed open). These screens were rendered from a headless OpenOS test harness with a simulated gate, not captured in-game.*
+
 The gatedial 1.0 screen is still there: set `screen = "classic"` (see [Settings](#settings)).
 
 ![gatedial's classic screen](../imgs/OpenComputers.png)
@@ -99,6 +107,17 @@ A tier 2 screen and graphics card is enough. gatedial uses the largest resolutio
 
 Tapping the iris badge in the header opens or closes the iris too. The gate log opens over the address book; Back returns to it.
 
+**The AGS screen** (`screen = "ags"`, tier 3 only; on a smaller screen gatedial shows the console instead):
+
+- **Gate Entries**: the address book. Tap an entry to show its address beside the gate, and tap it again to dial it. The arrows beside an entry move it up or down the list, and the cross deletes it (gatedial asks first). `IDC` marks entries with an iris code to send. The **History** tab shows the gate log.
+- **Quit, Help, Close Gate and Toggle Iris** sit under the list. Close Gate also stops a dial.
+- **Dial, Add Entry and Edit Entry** sit over the gate. Add Entry starts with the symbols you picked by hand, if there are any.
+- **The gate**, with a wire from each chevron to its line in the address box, and from the top chevron to Origin. The chevrons and their wires light up as they lock.
+- **The address box** shows the selected entry's address, the address being dialed, or the gate on the other side. **Reset** empties it so you can pick an address by hand.
+- **The symbols**: the gate's own symbols, for a Milky Way, Pegasus or Universe gate. Tap them in order to build an address in the box, and tap one again to take it out. The symbols in the address are marked grey, and they turn orange as their chevrons lock. **Origin** dials the address in the box.
+- **System Status**: badges for the gate and the iris (tap the iris badge to open or close the iris), the energy, the capacitors and the iris's durability (JSG 1.12.2), the computer's free memory and what the gate is doing.
+- **This Stargate's Addresses**: the gate's address for each kind of gate, with the one it dials with in orange, and the gate on the other side. The **Settings** tab has the switches (automatic iris, iris code check, alarm), the GDO and the number of trusted codes.
+
 **The classic screen** (`screen = "classic"`, and on a tier 1 screen): the address book as a list, with the chevrons and the gate state under it. With tier 3 it also draws the gate beside the list.
 
 ## Keys
@@ -115,6 +134,16 @@ Tapping the iris badge in the header opens or closes the iris too. The gate log 
 | Q | quit |
 
 X, I and A also work while the gate log is open.
+
+The AGS screen has a few more keys:
+
+| Key | Does |
+| --- | --- |
+| Enter | dial the address in the box: the selected entry, or the symbols you picked |
+| Backspace | take the last picked symbol back out |
+| N | new address, starting with the symbols you picked |
+| Tab | switch between this gate's addresses and the settings |
+| H | help; any key or tap closes it |
 
 On a touch screen, tap an address to pick it and tap it again to dial. The buttons do the same as the keys. New and Edit ask their questions on the computer's keyboard.
 
@@ -146,7 +175,7 @@ These are the same files the ComputerCraft programs keep at the root of a comput
 
 At the top of `gatedial.lua`:
 
-- `screen`: `"console"` (the default) or `"classic"` for the gatedial 1.0 screen
+- `screen`: `"console"` (the default), `"ags"` for the AGS screen (tier 3), or `"classic"` for the gatedial 1.0 screen
 - `logo`: the big letters at the top of the console, `"SGC"` by default. Letters, digits, `-` and spaces; a name too long for the big letters is written in plain text
 - `irisCodes`: check iris codes from the gate that dialed in (on by default)
 - `autoIris`: close the iris when another gate dials in (off by default)
@@ -159,6 +188,17 @@ At the top of `gatedial.lua`:
 ## Tested
 
 **The console (gatedial 2.0)** has only been tried in a headless OpenOS test harness, with a simulated JSG 1.12.2 gate, on tier 3 (160x50) and tier 2 (80x25) screens: dialing, closing, an incoming wormhole with the automatic iris, iris codes accepted and rejected, the switches, the buttons by touch, adding an address and the gate log. It has not been tried in a game yet. The gate code underneath is the same as in gatedial 1.0, which was tested in the games below; if the console misbehaves, `screen = "classic"` brings back the 1.0 screen.
+
+**The AGS screen (gatedial 2.2)** has only been tried in a headless OpenOS test harness, with a simulated JSG 1.12.2 gate on a tier 3 screen (160x50), with and without OpenOS's `thread` library. It has not been tried in a game yet. What it covered:
+
+- Dialing an entry with Enter and with two taps, the chevrons and wires lighting as they locked, the iris code going out, and closing the wormhole.
+- Picking six symbols by hand, taking one back out with a tap and one with Backspace, then dialing them with Origin, and another address with Enter.
+- Add Entry and N with the picked symbols, moving an entry down and back up, and deleting one.
+- The History and Settings tabs (by tap and with Tab), help (closed by a tap and by a key), the iris badge and Toggle Iris, and a wormhole coming in with an iris code.
+- The symbol lists of Pegasus and Universe gates.
+- On a tier 2 screen (80x25), `screen = "ags"` falls back to the console and says why.
+
+The AGS screen asks JSG 1.12.2 for two things the other screens don't use: `getCapacitorsInstalled` and `getIrisDurability`. Their names and results were checked against Just Stargate Mod 4.11.2.8. On other gates those lines are left out.
 
 **JSG 1.20.1 on OpenComputers CE** has only been tried in a headless OpenOS test harness, not in a game yet. The harness simulates a JSG 5.1.2.0 Milky Way gate behind an Adapter, built from the code of JSG 5.1.2.0 and OpenComputers CE 1.9.1-snapshot-3. It covers JSG's method results, the way OpenComputers CE converts them, and the signals with their address lists left out. It ran with and without OpenOS's `thread` library. What it covered:
 

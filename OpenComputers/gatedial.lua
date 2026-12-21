@@ -17,10 +17,13 @@
 --
 -- On a tier 2 or tier 3 screen gatedial shows the console: the address book, the selected
 -- address with big Dial, Close and Iris buttons, switches, the GDO (iris codes) and the gate
--- with its chevrons. Set screen = "classic" below for the plain list of gatedial 1.0.
+-- with its chevrons. Set screen = "ags" below for a tier 3 screen laid out like Auspex Gate
+-- Systems: the entries on the left, the gate in the middle wired to the address it dials, and
+-- the gate's symbols down the right to dial by hand. Set screen = "classic" for the plain list
+-- of gatedial 1.0.
 --
 
-local VERSION = "2.1"
+local VERSION = "2.2"
 
 --
 -- CONFIGURATION
@@ -30,6 +33,8 @@ local CONFIG = {
     codesFile = "iris_codes.db",
     logFile = "gate_log.db",
     -- "console": panels, big buttons and the gate (needs a tier 2 or tier 3 screen and graphics card)
+    -- "ags": laid out like Auspex Gate Systems, with the gate's symbols to dial by hand
+    --        (needs a tier 3 screen and graphics card; on a smaller one gatedial uses the console)
     -- "classic": the address list of gatedial 1.0
     screen = "console",
     -- the big letters at the top of the console: A-Z, 0-9, - and spaces
@@ -386,7 +391,186 @@ local function layoutConsole()
     bufInvalidate()
 end
 
+-- The AGS screen, after Auspex Gate Systems (tier 3, 160 x 50):
+--   left    the entries (or the gate log), then Quit, Help, Close Gate and Toggle Iris
+--   middle  Dial, Add Entry and Edit Entry, and the gate, wired from each chevron to its symbol
+--   right   the address being dialed with Reset, then Origin and the gate's symbols to pick from
+--   bottom  the system status, and this gate's addresses or the settings
+local U = unicode.char
+local DB = { tl = U(0x2554), tr = U(0x2557), bl = U(0x255A), br = U(0x255D), h = U(0x2550), v = U(0x2551),
+    tabL = U(0x2561), tabR = U(0x255E), join = U(0x2562) }
+local SB = { tl = U(0x250C), tr = U(0x2510), bl = U(0x2514), br = U(0x2518), h = U(0x2500), v = U(0x2502), join = U(0x2524) }
+-- wire pieces by the directions they join: 1 up, 2 right, 4 down, 8 left
+local WIRE = { [1] = SB.v, [4] = SB.v, [5] = SB.v, [2] = SB.h, [8] = SB.h, [10] = SB.h, [3] = SB.bl, [9] = SB.br,
+    [6] = SB.tl, [12] = SB.tr, [7] = U(0x251C), [13] = U(0x2524), [11] = U(0x2534), [14] = U(0x252C), [15] = U(0x253C) }
+local DELETE_MARK = U(0x00D7)
+
+local Dk -- sgc.dhd, loaded with the AGS screen: the symbols each kind of gate dials with
+local ags = {
+    draft = nil,          -- symbols picked by hand, nil while the selected entry is shown
+    info = "addresses",   -- the tab at the bottom right: "addresses" or "settings"
+    help = false,
+    keys = nil,           -- sgc.dhd's keys for the gate: symbols, origin, lengths
+    own = {},             -- this gate's addresses: { label, symbols or text, own }
+    extras = {}, extrasAt = -99,
+    wires = {},
+}
+
+-- the gate as AGS draws it: a flat grey ring with round chevrons, the top one a triangle
+local AGS_STYLE = {
+    id = "ags", name = "AGS", shape = "dot", track = false, flat = true, chevronWidth = 1,
+    ring = { track = 0.74, rim = 0.74, horizon = 0.74 }, horizon = "swirl", master = colors.orange,
+    palette = {
+        [colors.black] = 0x000000, [colors.white] = 0xFFFFFF,
+        [colors.lightGray] = 0x8E8E8E, [colors.gray] = 0x505050, [colors.brown] = 0x666A72, [colors.pink] = 0xB7BCC5,
+        [colors.magenta] = 0x8A3812, [colors.orange] = 0xFF8A1E, [colors.yellow] = 0xFFD27A,
+        [colors.red] = 0xE0301E, [colors.lime] = 0x33DD33, [colors.green] = 0xA9AEB6, [colors.purple] = 0x5C6068,
+        [colors.blue] = 0x0B3C9E, [colors.cyan] = 0x1E73E8, [colors.lightBlue] = 0x7DB8FF,
+    },
+}
+
+-- direction masks without Lua 5.3's bit operators (OpenComputers can run Lua 5.2)
+local function hasBit(mask, bit) return math.floor(mask / bit) % 2 == 1 end
+local function orMask(a, b)
+    for _, bit in ipairs({ 1, 2, 4, 8 }) do
+        if hasBit(b, bit) and not hasBit(a, bit) then a = a + bit end
+    end
+    return a
+end
+
+-- The wires: chevron k runs to line k of the address box, the top chevron to the Origin
+-- button. The ones on the right go across to the box, the two at the bottom drop below the
+-- gate first, and the ones on the left go round under it; each has its own lane beside the
+-- box, so only the wires of chevrons 7 and 8 cross any others.
+local function agsWires()
+    local cx, cy, R = L.ringCX, L.ringCY, L.ringR
+    local function cell(X, Y) return L.picX + math.floor(X), L.picY + math.floor(Y / 2) end
+    local function exit(k)
+        local a = math.rad(Ring.CHEVRON_ANGLES[k])
+        return cell(cx + math.sin(a) * (R + 1.5), cy - math.cos(a) * (R + 1.5))
+    end
+    local LANE = { [1] = 1, [2] = 2, [3] = 3, [7] = 4, [8] = 5, [4] = 6, [5] = 7, [6] = 8 }
+    local function lane(k) return L.ax - 10 + LANE[k] end
+    local function slot(k) return L.ay + k end
+    local leftCol = cell(cx - R - 1, cy)
+    local _, below = cell(cx, cy + R + 2)
+    local bottom = L.buttonY - 1
+    local paths = {}
+    for _, k in ipairs({ 1, 2, 3 }) do
+        local x, y = exit(k)
+        paths[k] = { { x, y }, { lane(k), y }, { lane(k), slot(k) }, { L.ax - 1, slot(k) } }
+    end
+    for n, k in ipairs({ 7, 8 }) do
+        local x, y = exit(k)
+        local by = math.min(bottom, below + n - 1)
+        paths[k] = { { x, y }, { x, by }, { lane(k), by }, { lane(k), slot(k) }, { L.ax - 1, slot(k) } }
+    end
+    for n, k in ipairs({ 4, 5, 6 }) do
+        local x, y = exit(k)
+        local ox, by = leftCol - 1 - n, math.min(bottom, below + 1 + n)
+        paths[k] = { { x, y }, { ox, y }, { ox, by }, { lane(k), by }, { lane(k), slot(k) }, { L.ax - 1, slot(k) } }
+    end
+    local x, y = exit(9)
+    paths[9] = { { x, y }, { x, 2 }, { L.gx - 1, 2 } }
+    -- every cell a wire passes: wires[y][x] = { [k] = directions }
+    local cells = {}
+    local function mark(x, y, k, bit)
+        cells[y] = cells[y] or {}
+        local c = cells[y][x] or {}
+        cells[y][x] = c
+        c[k] = orMask(c[k] or 0, bit)
+    end
+    for k, path in pairs(paths) do
+        for i = 1, #path - 1 do
+            local x1, y1, x2, y2 = path[i][1], path[i][2], path[i + 1][1], path[i + 1][2]
+            local dx = x2 > x1 and 1 or (x2 < x1 and -1 or 0)
+            local dy = y2 > y1 and 1 or (y2 < y1 and -1 or 0)
+            local fwd = dx == 1 and 2 or (dx == -1 and 8 or (dy == 1 and 4 or 1))
+            local back = dx == 1 and 8 or (dx == -1 and 2 or (dy == 1 and 1 or 4))
+            local px, py = x1, y1
+            while px ~= x2 or py ~= y2 do
+                mark(px, py, k, fwd)
+                px, py = px + dx, py + dy
+                mark(px, py, k, back)
+            end
+        end
+    end
+    ags.wires = cells
+end
+
+-- this gate's addresses: JSG gives one for each kind of symbols
+local SYMBOL_TYPES = { { "MILKYWAY", "Milky Way", "milky_way" }, { "UNIVERSE", "Universe", "universe" }, { "PEGASUS", "Pegasus", "pegasus" } }
+
+local function ownAddresses()
+    local out = {}
+    if not gate then return out end
+    if gate.mod == "jsg112" or gate.mod == "jsg" then
+        local map = gate:call(gate.mod == "jsg112" and "stargateAddress" or "getStargateAddress")
+        if type(map) == "table" then
+            local seen = {}
+            for _, t in ipairs(SYMBOL_TYPES) do
+                local list = map[t[1]]
+                if type(list) == "table" and #list > 0 then
+                    seen[t[1]] = true
+                    out[#out + 1] = { label = t[2], symbols = list, own = gate.typeId == t[3] }
+                end
+            end
+            for k, list in pairs(map) do
+                if not seen[k] and type(list) == "table" and #list > 0 then out[#out + 1] = { label = tostring(k), symbols = list } end
+            end
+        end
+    end
+    if #out == 0 and gate.localAddress then
+        out[1] = { label = gate.typeName, text = A.format(gate.localAddress), own = true }
+    end
+    return out
+end
+
+local function agsGate()
+    ags.keys = Dk and gate and Dk.keys(gate) or nil
+    ags.own = ownAddresses()
+    ags.extrasAt = -99
+end
+
+local function layoutAGS()
+    L.mode = "ags"
+    -- left
+    L.lx, L.ly, L.lw, L.lh = 2, 1, 37, H - 11
+    L.listY, L.listH = L.ly + 1, L.lh - 2
+    L.logRows = L.listH
+    L.buttonY = L.ly + L.lh
+    -- bottom
+    L.statusX, L.statusY, L.statusW, L.statusH = 2, H - 7, 43, 7
+    L.infoX, L.infoY = L.statusX + L.statusW + 1, H - 7
+    L.infoW, L.infoH = W - L.infoX, 7
+    L.messageY = H
+    -- right: the symbols, and the address box beside them
+    L.gw = 19
+    L.gx = W - L.gw
+    L.glyphY, L.glyphH = 4, H - 11
+    L.ax, L.aw, L.ay, L.ah = L.gx - 19, 18, 6, 11
+    -- the gate
+    L.picX, L.picY = L.lx + L.lw + 1, 4
+    L.picW, L.picH = L.ax - 1 - L.picX, L.buttonY - L.picY
+    L.picture = true
+    canvas = Pixels.newHalf(L.picW, L.picH, colors.black)
+    -- as big as leaves five rows under it for the wires, above the buttons
+    L.ringR = math.min(math.floor(canvas.w * 0.38), L.buttonY - 7 - L.picY)
+    L.ringCX, L.ringCY = canvas.w / 2, L.ringR + 2
+    ring = Ring.new(canvas, L.ringCX, L.ringCY, L.ringR)
+    agsWires()
+    if not Dk then
+        local ok, m = pcall(require, "sgc.dhd")
+        Dk = ok and m or nil
+    end
+    agsGate()
+    buffered = true
+    bufClear()
+    bufInvalidate()
+end
+
 local function layout()
+    if CONFIG.screen == "ags" and paletteColors and W >= 150 and H >= 45 then return layoutAGS() end
     if CONFIG.screen ~= "classic" and paletteColors and W >= 80 and H >= 25 then return layoutConsole() end
     L.mode = "classic"
     buffered = false
@@ -482,7 +666,8 @@ local function onCode(code, info)
         logCall({ kind = "code", text = code .. " accepted (" .. who .. ")" })
     else
         gate:sendMessage("IDC:REJECTED")
-        setMessage("Unknown iris code " .. code .. (gate.hasIris and " - the iris stays closed" or ""), colors.red)
+        local iris = gate.hasIris and ((gate.iris or 0) > 0 and " - the iris stays closed" or " - the iris is open") or ""
+        setMessage("Unknown iris code " .. code .. iris, colors.red)
         logCall({ kind = "code", text = code .. " rejected" })
     end
 end
@@ -1237,9 +1422,475 @@ local function drawConsole()
     drawFooter()
 end
 
+---------------------------------------------------------------------------
+-- The AGS screen
+---------------------------------------------------------------------------
+
+local function dbox(x, y, w, h, c)
+    text(x, y, DB.tl .. DB.h:rep(w - 2) .. DB.tr, c)
+    for yy = y + 1, y + h - 2 do
+        text(x, yy, DB.v, c)
+        text(x + w - 1, yy, DB.v, c)
+    end
+    text(x, y + h - 1, DB.bl .. DB.h:rep(w - 2) .. DB.br, c)
+end
+
+-- a tab in the top edge of a box; returns the column after it
+local function dtab(x, y, s, active, fn, fg, bg)
+    local n = unicode.len(s)
+    text(x, y, DB.tabL, colors.white)
+    text(x + 1, y, s, fg or colors.white, bg or (active and colors.gray or colors.black))
+    text(x + 1 + n, y, DB.tabR, colors.white)
+    if fn then hit(x + 1, y, x + n, y, fn) end
+    return x + n + 2
+end
+
+-- a button in a box of single lines; returns the column after it
+local function agsButton(x, y, s, enabled, fn, fg, bg)
+    local w = unicode.len(s) + 4
+    local c = enabled and colors.white or colors.gray
+    text(x, y, SB.tl .. SB.h:rep(w - 2) .. SB.tr, c)
+    text(x, y + 1, SB.v, c)
+    text(x + 1, y + 1, " " .. s .. " ", enabled and (fg or colors.white) or colors.gray, enabled and bg or colors.black)
+    text(x + w - 1, y + 1, SB.v, c)
+    text(x, y + 2, SB.bl .. SB.h:rep(w - 2) .. SB.br, c)
+    if enabled and fn then hit(x, y, x + w - 1, y + 2, fn) end
+    return x + w + 1
+end
+
+-- the address in the box beside the gate, how many of its chevrons have locked, and what it is:
+-- "dial" (being dialed), "remote" (the other side), "draft" (picked by hand) or "entry"
+local function agsAddress()
+    if dial.active and dial.address then
+        local _, _, lit = chevronPlan()
+        return A.symbols(dial.address), lit, "dial"
+    end
+    if gate and gate.state ~= "IDLE" then
+        if gate.remote then
+            local _, _, lit = chevronPlan()
+            return A.symbols(gate.remote), lit, "remote"
+        end
+        return {}, 0, "remote"
+    end
+    if ags.draft then return ags.draft, 0, "draft" end
+    local e = entries()[sel]
+    if e and e.address then return A.symbols(e.address), 0, "entry" end
+    return {}, 0, "entry"
+end
+
+local function agsSelect(i)
+    sel = i
+    ags.draft = nil
+end
+
+-- a symbol tapped in the list: add it to the address, or take it out again
+local function agsPick(symbol)
+    if not (gate and ags.keys) then return end
+    if dial.active or gate.state ~= "IDLE" then setMessage("The gate is busy", colors.orange) return end
+    local draft = ags.draft or {}
+    ags.draft = draft
+    if ags.keys.kind ~= "letters" then
+        for i, s in ipairs(draft) do
+            if tostring(s):lower() == tostring(symbol):lower() then
+                table.remove(draft, i)
+                return
+            end
+        end
+    end
+    if #draft >= ags.keys.max then
+        setMessage("An address has at most " .. ags.keys.max .. " symbols here", colors.orange)
+        return
+    end
+    draft[#draft + 1] = symbol
+end
+
+local function agsReset()
+    ags.draft = {}
+    setMessage("Address cleared: pick its symbols on the right", colors.lightGray)
+end
+
+local function agsBackspace()
+    if ags.draft and #ags.draft > 0 then table.remove(ags.draft) end
+end
+
+-- dials what the box shows: the symbols picked by hand, or the selected entry
+local function agsDial()
+    if dial.active then setMessage("Already dialing - Close Gate stops it", colors.orange) return end
+    local symbols, _, from = agsAddress()
+    if from ~= "draft" then return startDial(entries()[sel]) end
+    if #symbols == 0 then setMessage("Pick the symbols of an address on the right, or an entry", colors.orange) return end
+    if not ags.keys.lengths[#symbols] then
+        setMessage("An address for this gate has " .. Dk.lengthText(ags.keys) .. " symbols", colors.orange)
+        return
+    end
+    local address = Dk.address(ags.keys, symbols)
+    startDial(book:find(address) or { name = book:describe(address), address = address })
+end
+
+local function agsNew()
+    local count = #book.entries
+    local preset = ags.draft and #ags.draft > 0 and Dk.address(ags.keys, ags.draft) or nil
+    editEntry(nil, preset)
+    if #book.entries > count then
+        ags.draft = nil
+        local list = entries()
+        for i, e in ipairs(list) do if e == book.entries[#book.entries] then sel = i end end
+    end
+end
+
+-- moves entry i of the list one place up (-1) or down (1)
+local function moveEntry(i, dir)
+    local list = entries()
+    local a, b = list[i], list[i + dir]
+    if not (a and b) then return end
+    local ia, ib
+    for k, e in ipairs(book.entries) do
+        if e == a then ia = k elseif e == b then ib = k end
+    end
+    book.entries[ia], book.entries[ib] = b, a
+    book:save()
+    if sel == i then sel = i + dir elseif sel == i + dir then sel = i end
+end
+
+local function wireLit(k, lit, total)
+    if not gate then return false end
+    if k == 9 then return gate.connected or (total > 0 and lit >= total) end
+    return k < total and k <= lit
+end
+
+-- the wires go where the gate leaves the screen empty
+local function drawWires()
+    local _, total, lit = chevronPlan()
+    local litWire = {}
+    for k = 1, 9 do litWire[k] = wireLit(k, lit, total) end
+    for y, row in pairs(ags.wires) do
+        local brow = back[y]
+        if brow then
+            for x, c in pairs(row) do
+                if brow.c[x] == " " and brow.b[x] == colors.black then
+                    local all, on, anyOn, anyOff = 0, 0, false, false
+                    for k, m in pairs(c) do
+                        all = orMask(all, m)
+                        if litWire[k] then on, anyOn = orMask(on, m), true else anyOff = true end
+                    end
+                    -- where a lit wire crosses a dark one, the lit one is drawn on top
+                    local mask = (anyOn and anyOff) and on or all
+                    bufText(x, y, WIRE[mask] or SB.h, anyOn and colors.orange or colors.gray, colors.black)
+                end
+            end
+        end
+    end
+end
+
+local function drawEntries()
+    local x, y, w, h = L.lx, L.ly, L.lw, L.lh
+    dbox(x, y, w, h, colors.white)
+    dtab(x + 1, y, "Gate Entries", view ~= "log", function() view = "list" full = true end)
+    dtab(x + w - 11, y, "History", view == "log", function() view = "log" full = true end)
+    if view == "log" then
+        local per = L.listH
+        local pages = math.max(1, math.ceil(#log.entries / per))
+        logPage = math.max(1, math.min(logPage, pages))
+        for row = 1, per do
+            local e = log.entries[(logPage - 1) * per + row]
+            if e then
+                local _, kind, info = CallLog.describe(e)
+                text(x + 2, y + row, fit(kind, 5), LOG_COLORS[e.kind] or colors.white)
+                text(x + 8, y + row, fit(e.time or "", 5), colors.lightGray)
+                text(x + 14, y + row, fit(info, w - 15), colors.white)
+            end
+        end
+        if #log.entries == 0 then text(x + 2, y + 1, "Nothing has gone through yet", colors.lightGray) end
+        if pages > 1 then
+            local nx = dtab(x + w - 18, y + h - 1, "Newer", false, function() logPage = logPage - 1 end, logPage > 1 and colors.white or colors.gray)
+            dtab(nx - 1, y + h - 1, "Older", false, function() logPage = logPage + 1 end, logPage < pages and colors.white or colors.gray)
+            text(x + 2, y + h - 1, " " .. logPage .. "/" .. pages .. " ", colors.lightGray)
+        end
+        return
+    end
+    local list = entries()
+    sel = math.max(1, math.min(sel, math.max(1, #list)))
+    if sel <= scroll then scroll = sel - 1 end
+    if sel > scroll + L.listH then scroll = sel - L.listH end
+    scroll = math.max(0, math.min(scroll, math.max(0, #list - L.listH)))
+    local nameW = w - 13
+    for row = 1, L.listH do
+        local i = scroll + row
+        local e = list[i]
+        local yy = y + row
+        if e then
+            local selected = i == sel and not ags.draft
+            local fg = e.last == "fail" and colors.red or (e.address and colors.white or colors.lightGray)
+            text(x + 1, yy, fit(" " .. e.name, nameW), fg, selected and colors.gray or colors.black)
+            if i == sel and ags.draft then text(x + 1, yy, ">", colors.lightGray) end
+            if e.idc then text(x + w - 11, yy, "IDC", colors.cyan) end
+            local ix = x + w - 7
+            if i > 1 then
+                text(ix, yy, UP, colors.lightGray)
+                hit(ix, yy, ix, yy, function() moveEntry(i, -1) end)
+            end
+            if i < #list then
+                text(ix + 2, yy, DOWN, colors.lightGray)
+                hit(ix + 2, yy, ix + 2, yy, function() moveEntry(i, 1) end)
+            end
+            text(ix + 4, yy, DELETE_MARK, colors.red)
+            hit(ix + 4, yy, ix + 4, yy, function() deleteEntry(e) end)
+            hit(x + 1, yy, x + nameW, yy, function()
+                local now = computer.uptime()
+                if lastTap.row == i and now - lastTap.t < 1.5 and not ags.draft then startDial(e) end
+                agsSelect(i)
+                lastTap.row, lastTap.t = i, now
+            end)
+        end
+    end
+    if #list == 0 then text(x + 2, y + 1, "No entries - Add Entry makes one", colors.lightGray) end
+    if scroll > 0 then
+        text(x + w - 1, y + 1, UP, colors.orange)
+        hit(x + w - 1, y + 1, x + w - 1, y + 1, function() agsSelect(math.max(1, sel - L.listH)) end)
+    end
+    if scroll + L.listH < #list then
+        text(x + w - 1, y + h - 2, DOWN, colors.orange)
+        hit(x + w - 1, y + h - 2, x + w - 1, y + h - 2, function() agsSelect(math.min(#list, sel + L.listH)) end)
+    end
+end
+
+local function drawAGSButtons()
+    local busy = gate and (gate.state ~= "IDLE" or dial.active)
+    local bx = agsButton(L.lx, L.buttonY, "Quit", true, function() running = false end)
+    bx = agsButton(bx, L.buttonY, "Help", true, function() ags.help = not ags.help end)
+    bx = agsButton(bx, L.buttonY, "Close Gate", busy and true or false, closeGate)
+    agsButton(bx, L.buttonY, "Toggle Iris", gate and gate.hasIris or false, toggleIris)
+    -- over the gate
+    local list = entries()
+    local symbols, _, from = agsAddress()
+    local canDial = gate and not busy and #symbols > 0 and (from == "draft" or from == "entry") or false
+    bx = agsButton(L.picX + 1, 2, "Dial", canDial, agsDial)
+    bx = agsButton(bx, 2, "Add Entry", true, agsNew)
+    agsButton(bx, 2, "Edit Entry", list[sel] ~= nil, function() editEntry(list[sel]) end)
+end
+
+local function drawAddressBox()
+    local x, y, w, h = L.ax, L.ay, L.aw, L.ah
+    local symbols, lit, from = agsAddress()
+    local e = entries()[sel]
+    local title = from == "dial" and "Dialing" or from == "draft" and "By hand"
+        or from == "remote" and (gate.outgoing and "Connected" or "Incoming") or (e and e.name) or ""
+    dbox(x, y, w, h, colors.white)
+    if title ~= "" then dtab(x + 1, y, fit(title, math.min(unicode.len(title), w - 4)), false) end
+    for k = 1, 8 do text(x, y + k, DB.join, colors.white) end
+    for i = 1, h - 2 do
+        local s = symbols[i]
+        if s ~= nil then
+            text(x + 1, y + i, centered(tostring(s), w - 2), i <= lit and colors.orange or colors.white)
+        end
+    end
+    if #symbols == 0 then
+        local hint = from == "remote" and "unknown gate" or (from == "draft" and "pick symbols" or "no address")
+        text(x + 1, y + 1, centered(hint, w - 2), colors.gray)
+    end
+    agsButton(x + math.floor((w - 9) / 2), y + h + 1, "Reset", from == "draft" or from == "entry", agsReset)
+end
+
+local function drawGlyphs()
+    local keys = ags.keys
+    local symbols, lit, from = agsAddress()
+    local originLit = (from == "dial" or from == "remote") and #symbols > 0 and lit > #symbols
+    local label = (keys and keys.origin ~= nil) and "Origin" or "Engage"
+    local busy = gate and (gate.state ~= "IDLE" or dial.active)
+    -- the point of origin ends the address: tapping it dials what the box shows
+    local x, w = L.gx, L.gw
+    local c = (gate and not busy) and colors.white or colors.gray
+    text(x, 1, SB.tl .. SB.h:rep(w - 2) .. SB.tr, c)
+    text(x, 2, SB.join, c)
+    text(x + 1, 2, centered(label, w - 2), originLit and colors.black or c, originLit and colors.orange or colors.black)
+    text(x + w - 1, 2, SB.v, c)
+    text(x, 3, SB.bl .. SB.h:rep(w - 2) .. SB.br, c)
+    if gate and not busy then hit(x, 1, x + w - 1, 3, agsDial) end
+    dbox(x, L.glyphY, w, L.glyphH, colors.white)
+    if not (gate and keys) or #keys.symbols == 0 then
+        text(x + 1, L.glyphY + 1, centered(gate and "no symbols" or "no stargate", w - 2), colors.gray)
+        return
+    end
+    local rows = L.glyphH - 2
+    local list = keys.symbols
+    local cols = #list > rows and 2 or 1
+    local colW = math.floor((w - 2) / cols)
+    -- symbols in the address are marked, and those whose chevron has locked are lit
+    local inAddress, locked = {}, {}
+    for i, s in ipairs(symbols) do
+        local key = tostring(s):lower()
+        inAddress[key] = true
+        if i <= lit and (from == "dial" or from == "remote") then locked[key] = true end
+    end
+    for i, s in ipairs(list) do
+        local cx = x + 1 + math.floor((i - 1) / rows) * colW
+        local cy = L.glyphY + 1 + (i - 1) % rows
+        local name = tostring(s)
+        local key = name:lower()
+        local n = math.min(unicode.len(name), colW)
+        local fg, bg = colors.white, colors.black
+        if locked[key] then fg, bg = colors.black, colors.orange
+        elseif inAddress[key] then bg = colors.gray end
+        text(cx + math.floor((colW - n) / 2), cy, unicode.sub(name, 1, n), fg, bg)
+        hit(cx, cy, cx + colW - 1, cy, function() agsPick(s) end)
+    end
+end
+
+-- how big a number of RF or SU is, in full: 7128000
+local function amount(v)
+    if type(v) ~= "number" then return "?" end
+    if v == math.floor(v) or v >= 1e4 then return string.format("%.0f", v) end
+    return string.format("%.1f", v)
+end
+
+local function refreshExtras()
+    ags.extrasAt = computer.uptime()
+    if not gate then ags.extras = {} return end
+    local _, cur, max = gate:call("getIrisDurability")
+    ags.extras = { capacitors = tonumber(gate:call("getCapacitorsInstalled")), irisNow = tonumber(cur), irisMax = tonumber(max) }
+end
+
+local function drawSystemStatus()
+    local x, y, w, h = L.statusX, L.statusY, L.statusW, L.statusH
+    dbox(x, y, w, h, colors.white)
+    local st, stFg, stBg = stateBadge()
+    if st == "IDLE" then st, stFg, stBg = "GATE CLOSED", colors.black, colors.lime end
+    local ir, irFg, irBg = irisBadge()
+    if ir == "OPEN" then irFg, irBg = colors.white, colors.black end
+    ir = ir == "NO IRIS" and ir or ("IRIS " .. ir)
+    -- the title makes room for long badges such as INCOMING WORMHOLE
+    local title = unicode.len(st) + unicode.len(ir) + 19 <= w - 2 and "System Status" or "Status"
+    local tx = dtab(x + 1, y, title, true)
+    tx = dtab(tx, y, st, false, nil, stFg, stBg)
+    dtab(tx, y, ir, false, gate and gate.hasIris and toggleIris or nil, irFg, irBg)
+    local lines = {}
+    if gate then
+        if type(gate.energy) == "number" then
+            local s = "Energy Level: " .. amount(gate.energy)
+            if maxEnergy and maxEnergy > 0 then
+                s = s .. "/" .. amount(maxEnergy) .. " " .. (gate.energyUnit or "") .. " " .. math.floor(gate.energy / maxEnergy * 100 + 0.5) .. "%"
+            else
+                s = s .. " " .. (gate.energyUnit or "")
+            end
+            lines[#lines + 1] = { s }
+        end
+        local ex = ags.extras
+        -- JSG gates take up to three capacitors
+        if ex.capacitors then lines[#lines + 1] = { "Capacitors Installed: " .. ex.capacitors .. "/3" } end
+        if gate.zpmCount then lines[#lines + 1] = { "ZPMs: " .. gate.zpmCount .. (gate.zpmEnergy and ("  " .. amount(gate.zpmEnergy)) or "") } end
+        if ex.irisMax and ex.irisMax > 0 then lines[#lines + 1] = { "Iris Durability: " .. (ex.irisNow or "?") .. "/" .. ex.irisMax }
+        else lines[#lines + 1] = { gate.hasIris and "Iris: installed" or "Iris: none" } end
+    end
+    local total = computer.totalMemory()
+    if total and total > 0 then
+        lines[#lines + 1] = { "Computer Memory Remaining: " .. math.floor(computer.freeMemory() / total * 100 + 0.5) .. "%" }
+    end
+    lines[#lines + 1] = { gateLine() }
+    for i = 1, math.min(#lines, h - 2) do
+        local line = lines[i]
+        text(x + 2, y + i, fit(line[1], w - 3), line[2] or colors.white)
+    end
+end
+
+local function agsToggle(x, y, name, key)
+    local on = opts[key]
+    text(x, y, name, colors.white)
+    local bx = x + unicode.len(name) + 1
+    text(bx, y, on and " ON " or " OFF ", on and colors.black or colors.lightGray, on and colors.lime or colors.gray)
+    hit(x, y, bx + 4, y, function() toggleOpt(key) end)
+    return bx + 8
+end
+
+local function drawInfo()
+    local x, y, w, h = L.infoX, L.infoY, L.infoW, L.infoH
+    dbox(x, y, w, h, colors.white)
+    local tx = dtab(x + 1, y, "This Stargate's Addresses", ags.info == "addresses", function() ags.info = "addresses" end)
+    dtab(tx, y, "Settings", ags.info == "settings", function() ags.info = "settings" end)
+    if ags.info == "settings" then
+        local tx2 = agsToggle(x + 2, y + 1, "Automatic iris", "autoIris")
+        tx2 = agsToggle(tx2, y + 1, "Iris code check", "irisCodes")
+        agsToggle(tx2, y + 1, "Alarm", "alarm")
+        gdoLine(x + 2, y + 2, w - 4, "GDO in ", gdo.incoming)
+        gdoLine(x + 2, y + 3, w - 4, "GDO out", gdo.outgoing)
+        text(x + 2, y + 4, fit(trustedCount .. " trusted iris codes. In the shell: idc add <code> <name> trusts one, idc lists them", w - 4), colors.lightGray)
+        text(x + 2, y + 5, fit("gatedial " .. VERSION .. " - set screen in gatedial.lua: \"ags\", \"console\" or \"classic\"", w - 4), colors.gray)
+        return
+    end
+    local row = y + 1
+    for _, a in ipairs(ags.own) do
+        if row > y + h - 3 then break end
+        local s = a.text
+        if not s then
+            local names = {}
+            for i, v in ipairs(a.symbols) do names[i] = tostring(v) end
+            s = "[" .. table.concat(names, " - ") .. "]"
+        end
+        text(x + 2, row, fit(a.label, 10), a.own and colors.orange or colors.lightGray)
+        text(x + 13, row, fit(s, w - 15), colors.white)
+        row = row + 1
+    end
+    if #ags.own == 0 then text(x + 2, row, gate and "This gate's address is not known" or "No stargate connected", colors.lightGray) end
+    -- the gate on the other side
+    local remote = dial.active and dial.address or (gate and gate.state ~= "IDLE" and gate.remote) or nil
+    if remote then
+        local who = book:describe(remote)
+        local s = who ~= A.format(remote) and (who .. "  [" .. A.format(remote) .. "]") or ("[" .. who .. "]")
+        text(x + 2, y + h - 2, fit("Other side", 10), colors.lightGray)
+        text(x + 13, y + h - 2, fit(s, w - 15), colors.white)
+    end
+end
+
+local HELP = {
+    { "gatedial " .. VERSION .. " - the AGS screen", colors.orange },
+    { "" },
+    { "Tap an entry to show its address beside the gate, and tap it" },
+    { "again or press Dial to dial it." },
+    { "Or tap the gate's symbols on the right to dial an address by hand." },
+    { "Origin (or Dial) dials it, Reset clears it." },
+    { "The arrows move an entry up or down the list; the cross deletes it." },
+    { "Add Entry and Edit Entry ask their questions on the bottom line." },
+    { "" },
+    { "Keys", colors.orange },
+    { "Up / Down   pick an entry       Enter      dial" },
+    { "X           close the gate      I          open or close the iris" },
+    { "A           automatic iris      L          the gate log" },
+    { "N / E / D   new, edit, delete   Backspace  take a symbol back" },
+    { "Tab         addresses/settings  Q          quit" },
+    { "" },
+    { "Iris codes: idc add <code> <name> in the shell trusts a code." },
+    { "Entries with IDC send their code when the wormhole opens." },
+    { "" },
+    { "Tap anywhere to close this help.", colors.lightGray },
+}
+
+local function drawHelp()
+    local x, y = L.picX + 2, 6
+    local w, h = L.picW - 3, #HELP + 2
+    fill(x, y, w, h, colors.black)
+    dbox(x, y, w, h, colors.white)
+    for i, line in ipairs(HELP) do text(x + 2, y + i, fit(line[1], w - 4), line[2] or colors.white) end
+end
+
+local function drawAGS()
+    if gate then drawPicture()
+    else text(L.picX + 2, L.picY + math.floor(L.picH / 2), centered("No stargate connected", L.picW - 4), colors.red) end
+    drawWires()
+    if ags.help then drawHelp() end
+    drawEntries()
+    drawAGSButtons()
+    drawAddressBox()
+    drawGlyphs()
+    drawSystemStatus()
+    drawInfo()
+    local ver = "gatedial " .. VERSION
+    text(2, L.messageY, fit(message.text, W - 4 - unicode.len(ver)), message.color)
+    text(W - unicode.len(ver), L.messageY, ver, colors.gray)
+    if ags.help then hit(1, 1, W, H - 1, function() ags.help = false end) end
+end
+
 local function draw()
     hits = {}
-    if L.mode == "console" then
+    if L.mode == "console" or L.mode == "ags" then
         if full then
             bufInvalidate()
             full = false
@@ -1247,7 +1898,7 @@ local function draw()
         bufClear()
         -- the picture is painted into the buffer every frame; the flush sends what changed
         if canvas then canvas:invalidate() end
-        drawConsole()
+        if L.mode == "ags" then drawAGS() else drawConsole() end
         flush()
         pictureAt = computer.uptime()
         dirty = false
@@ -1294,10 +1945,12 @@ local function prompt(label, current)
     return line
 end
 
-function editEntry(entry)
+-- preset: the address a new entry starts with (the AGS screen's symbols picked by hand)
+function editEntry(entry, preset)
     local name = prompt("Name", entry and entry.name)
     if not name then setMessage("Cancelled") return end
-    local addrText = prompt(entry and entry.address and "Address" or "Address (empty for a planned one)", entry and entry.address and A.format(entry.address))
+    local current = entry and entry.address or (not entry and preset) or nil
+    local addrText = prompt(current and "Address" or "Address (empty for a planned one)", current and A.format(current))
     if not addrText then setMessage("Cancelled") return end
     local address
     if addrText:match("%S") then
@@ -1345,6 +1998,17 @@ end
 local function onKey(char, code)
     local list = entries()
     local k = keyboard.keys
+    if L.mode == "ags" then
+        if ags.help then ags.help = false dirty = true return end
+        local onList = view ~= "log"
+        if code == k.h then ags.help = true dirty = true return
+        elseif code == k.tab then ags.info = ags.info == "settings" and "addresses" or "settings" dirty = true return
+        elseif onList and code == k.back then agsBackspace() dirty = true return
+        elseif onList and (code == k.enter or code == k.numpadenter) then agsDial() dirty = true return
+        elseif onList and code == k.n then agsNew() dirty = true return
+        elseif onList and (code == k.up or code == k.down or code == k.pageUp or code == k.pageDown) then ags.draft = nil
+        end
+    end
     if view == "log" then
         if code == k.up or code == k.pageUp then logPage = logPage - 1
         elseif code == k.down or code == k.pageDown then logPage = logPage + 1
@@ -1405,10 +2069,13 @@ local function cleanup()
 end
 
 local function main()
-    applyPalette(style.palette)
     layout()
+    if L.mode == "ags" then style = AGS_STYLE end
+    applyPalette(style.palette)
     if book.notice then setMessage(book.notice, colors.yellow)
     elseif not gate then setMessage("No stargate found - cable the computer to the gate, or to an Adapter beside it", colors.red)
+    elseif CONFIG.screen == "ags" and L.mode ~= "ags" then setMessage("The AGS screen needs a tier 3 screen and graphics card - showing the console", colors.yellow)
+    elseif L.mode == "ags" then setMessage("Ready. Tap an entry and Dial, or pick the symbols on the right. H: help", colors.lightGray)
     else setMessage("Ready. Enter dials the selected address.", colors.lightGray) end
     local nextPoll = 0
     while running do
@@ -1422,13 +2089,18 @@ local function main()
         elseif name == "touch" then
             onTouch(e[3], e[4])
         elseif name == "scroll" then
-            if view == "log" then logPage = logPage - (e[5] or 0) else sel = sel - (e[5] or 0) end
+            if view == "log" then logPage = logPage - (e[5] or 0)
+            else
+                sel = sel - (e[5] or 0)
+                ags.draft = nil
+            end
             dirty = true
         elseif name == "component_added" or name == "component_removed" then
             if e[3] == "stargate" then
                 gate = Gate.find()
-                style = Styles.forGate(gate)
+                style = L.mode == "ags" and AGS_STYLE or Styles.forGate(gate)
                 maxEnergy = gate and tonumber(gate:call("getMaxEnergyStored")) or nil
+                if L.mode == "ags" then agsGate() end
                 applyPalette(style.palette)
                 setMessage(gate and "Stargate connected" or "Stargate disconnected", gate and colors.lime or colors.red)
                 full = true
@@ -1447,6 +2119,8 @@ local function main()
             nextPoll = now + CONFIG.pollInterval
             dirty = true
         end
+        -- capacitors and iris durability for the AGS screen's system status
+        if L.mode == "ags" and now - ags.extrasAt > 5 then refreshExtras() end
         -- keep the gate moving on screen while something happens
         if gate and gate.state ~= "IDLE" and now - pictureAt > 0.5 then dirty = true end
         if opts.alarm and gate and gate.state == "INCOMING" and not gate.connected and now - alarmBeep > 0.6 then

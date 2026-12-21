@@ -20,6 +20,7 @@ local FILES = {
     { "StargateCommand/sgc/address.lua", "/home/lib/sgc/address.lua" },
     { "StargateCommand/sgc/book.lua",    "/home/lib/sgc/book.lua" },
     { "StargateCommand/sgc/calllog.lua", "/home/lib/sgc/calllog.lua" },
+    { "StargateCommand/sgc/dhd.lua",     "/home/lib/sgc/dhd.lua" },
     { "StargateCommand/sgc/gate.lua",    "/home/lib/sgc/gate.lua" },
     { "StargateCommand/sgc/idc.lua",     "/home/lib/sgc/idc.lua" },
     { "StargateCommand/sgc/jsg.lua",     "/home/lib/sgc/jsg.lua" },
