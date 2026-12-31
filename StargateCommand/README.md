@@ -1,8 +1,9 @@
 # Stargate Command
 
-Three monitor programs, a GDO for pocket computers and a shared library for ComputerCraft stargates:
+Four monitor programs, a GDO for pocket computers and a shared library for ComputerCraft stargates:
 
 - **Gate Room**: an SGC style gate room screen. The gate is drawn in the look of its series or its mod, the chevrons lock one by one, the inner ring turns, the wormhole forms with a kawoosh and the iris closes over it. The [Console](#console) look lays it all out as a dialing console instead.
+- **[Gate Control](#gate-control)**: touch screens on up to three monitors. One to tap an address together, with bookmarks and a hand scan, one for the state of the gate, and one that shows the gate itself.
 - **Gate Network Hub**: a touch screen of destination cards. Each card has its own portal colour and a tab (Milky Way, Pegasus, Crossover...). Tap a card to dial it.
 - **[Dial Home Device](#dial-home-device)**: the DHD from the show on a touch screen. Press the symbols of an address on its two rings of keys, then the big dome in the middle.
 - **[GDO](#gdo)**: a pocket computer turned into the team's iris code transmitter. Punch in your code at the far gate, and the Gate Room at home opens its iris.
@@ -146,7 +147,7 @@ With HTTP enabled in the CC: Tweaked config:
 wget run https://raw.githubusercontent.com/jarae1205-cpu/StargateJourney-ComputerCraft-Programs/main/StargateCommand/install.lua
 ```
 
-This downloads `gateroom.lua`, `hub.lua`, `dhd.lua`, `dialer.lua`, `idc.lua`, `gdo.lua` and the `sgc` folder into the current folder. Run it again to update; your address book is kept.
+This downloads `gateroom.lua`, `gatecontrol.lua`, `hub.lua`, `dhd.lua`, `dialer.lua`, `idc.lua`, `gdo.lua` and the `sgc` folder into the current folder. Run it again to update; your address book is kept.
 
 To start one of them when the computer boots, add its name:
 
@@ -154,9 +155,9 @@ To start one of them when the computer boots, add its name:
 wget run https://raw.githubusercontent.com/jarae1205-cpu/StargateJourney-ComputerCraft-Programs/main/StargateCommand/install.lua gateroom
 ```
 
-The same goes for `hub`, `dhd`, `dialer`, `gdo` (on a pocket computer) and `relay` (`gdo relay` at a gate).
+The same goes for `gatecontrol`, `hub`, `dhd`, `dialer`, `gdo` (on a pocket computer) and `relay` (`gdo relay` at a gate).
 
-Without HTTP, copy `gateroom.lua`, `hub.lua`, `dhd.lua`, `gdo.lua` and the whole `sgc` folder to the computer. The programs need `sgc` next to them.
+Without HTTP, copy `gateroom.lua`, `gatecontrol.lua`, `hub.lua`, `dhd.lua`, `gdo.lua` and the whole `sgc` folder to the computer. The programs need `sgc` next to them.
 
 ## Gate Room
 
@@ -265,6 +266,41 @@ Codes work wherever iris codes work: Stargate Journey crystal interfaces, SGCraf
 For your own programs: relays listen on modem channel 2427. The messages are described at the top of `sgc/gdo.lua`, and `sgc.gdo`'s relay can be added to any program that has an `sgc.gate`.
 
 The GDO, `gdo relay` and the Gate Room's and Personal Dialer's relays were tested in the headless test harness: a GDO sending through `gdo relay`, a Gate Room and a Personal Dialer, trusted and unknown codes, a basic interface, a GDO on another world, the wormhole closing while the GDO waits, and a relay computer with no label (the GDO names its gate by the gate's address). They haven't been tried in a game yet.
+
+## Gate Control
+
+```
+gatecontrol                                     monitors in the order of their names
+gatecontrol monitor_3 monitor_4 monitor_5       control, status and gate monitor ("-" for none)
+gatecontrol identify                            show every monitor's name on it
+gatecontrol term                                everything on the computer screen
+```
+
+![Gate Control](../imgs/GateControl.png)
+
+*Top: dialing Earth on a Lantea gate, on the control and the gate monitor. Bottom: the hand scan, and the wormhole open. On 3x2 monitors, rendered from a headless test harness with a simulated gate, not captured in-game.*
+
+Touch screens for one gate, spread over up to three advanced monitors:
+
+- **Control** (3x2): the symbols of the gate with their names. Tap an address together, then **DIAL**. **STOP** stops dialing or closes the wormhole, **BACK** takes the last symbol off, **CLEAR** all of them, **IRIS** opens and closes the iris and **BOOK** opens the bookmarks.
+- **Status** (2x2): the state of the gate, its own address, the target, how long the wormhole has been open, chevrons, energy, iris, and the last events.
+- **Gate** (3x2): the gate itself. The chevrons light as they lock, the symbol the ring is passing stands in the middle, and the bars beside it fill with the address. An open wormhole ripples, and a closed iris covers it.
+
+**DIAL** first asks for a hand: hold the right mouse button on the control monitor until the scan is full. It is there for the show. It doesn't know whose hand it is, so it keeps nobody out; `handScan = false` at the top of the file turns it off.
+
+![The bookmarks and the status monitor](../imgs/GateControlPages.png)
+
+*Left: the bookmarks. Right: the status monitor. Rendered from the test harness.*
+
+The bookmarks are the [shared address book](#shared-address-book). Tap one to load it, then **DIAL**. **SAVE** adds the address you have tapped together as "Address 7", and **DEL** deletes a bookmark when you tap it a second time. An entry's iris code is sent when its wormhole opens.
+
+Other sizes work too: 2x1 is the smallest control monitor, and a bigger one gets bigger text. With fewer than three monitors, tap the blue title bar of the control monitor to page through the screens that have no monitor of their own.
+
+The computer's own screen takes commands: `list`, `dial <no. or address>` (without the hand scan), `save <address>`, `name <no.> <text>`, `del <no.>`, `stop`, `iris`, `identify` and `quit`. To keep a choice of monitors, set it in the shell, e.g. `set gatecontrol.gate monitor_5` (also `gatecontrol.control` and `gatecontrol.status`).
+
+The grid follows the gate: 38 symbols on Lantea, Stargate Journey and Chevron Seven Milky Way gates, letters and digits on SGCraft, symbol names on JSG. Only Lantea gates tell the names of their numbered symbols. Lantea's Pegasus gates can be watched but not dialed.
+
+The screens are drawn after [Lantea: Stargates Gate Control](https://github.com/HoodyBooti/L-S-Gate-Control) by HoodyBooti, a program for Lantea: Stargates. Gate Control is written from scratch on the `sgc` library and shares no code with it. If you only play Lantea, look at the original too: it also shows what the iris is made of.
 
 ## Gate Network Hub
 
@@ -394,7 +430,7 @@ A gate only dials addresses in its own format; the programs say so if you pick t
 
 ## Shared address book
 
-The Gate Room, the Hub, the DHD and the Personal Dialer all read `/dialer_addresses.db`. On an advanced computer you can run the Gate Room on the monitor and the dialer in a second tab (`bg dialer`). Each entry has:
+The Gate Room, Gate Control, the Hub, the DHD and the Personal Dialer all read `/dialer_addresses.db`. On an advanced computer you can run the Gate Room on the monitor and the dialer in a second tab (`bg dialer`). Each entry has:
 
 - `name`, `note`
 - `address`: numbers (Stargate Journey, Lantea), a string of letters (SGCraft, LanteaCraft), a list of symbol names (JSG), or nothing for a planned destination
@@ -472,6 +508,7 @@ local ok, why = gate:dial({ 26, 6, 14, 31, 11, 29 })
 - Gate events, keys, clicks and touches are queued by a task that never calls the gate, so none are lost while the screen waits for a slow gate.
 - On an SGCraft gate the inner ring animation is drawn by the program; SGCraft does not report the ring position.
 - The Gate Room changes the colour palette of its monitor and restores it when it quits.
+- Gate Control has only been tried in a test harness, with simulated Lantea, SGCraft, Stargate Journey and JSG gates, not in a game yet.
 - Tested in live games with Stargate Journey 0.6.54, JSG 1.20.1 5.1.2.0 and Lantea: Stargates 0.7.7.0 (all three in one world, with CC: Tweaked 1.120.2 on Forge 1.20.1), and with LanteaCraft 0.2.5 (CC: Tweaked 1.121.0, NeoForge 1.21.1). SGCraft (original and 2.3) was tested against a simulated interface built from its source code; gatedial was tested with SGCraft in game.
 - Lantea: Stargates in a live game: the Personal Dialer dialed the other gate through its Power Coupler Kit, all seven chevrons, and the Gate Room there showed the wormhole coming in. Without power both reported "Not enough power".
 - Stargate Journey in a live game: dialing through the basic, crystal and advanced crystal interfaces, *Invalid address* for an address with no gate, and an incoming wormhole with `autoIris` on. The iris was opened for the kawoosh and closed after it, at full durability.
